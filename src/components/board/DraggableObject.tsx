@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -26,7 +25,6 @@ export default function DraggableObject({
   const [isRotating, setIsRotating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   
-  // Refs for tracking pointers and gesture state
   const activePointers = useRef<Map<number, { x: number; y: number }>>(new Map());
   const startPos = useRef({ x: 0, y: 0 });
   const startRect = useRef({ x: 0, y: 0, w: 0, h: 0, r: 0 });
@@ -42,7 +40,6 @@ export default function DraggableObject({
   const nodeRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-resize effect for text objects
   useEffect(() => {
     if (object.type === 'text' && textareaRef.current && !isResizing) {
       const textarea = textareaRef.current;
@@ -83,8 +80,8 @@ export default function DraggableObject({
         const scale = currentDist / gestureState.current.initialDist;
         const angleDiff = (currentAngle - gestureState.current.initialAngle) * (180 / Math.PI);
 
-        let newWidth = Math.max(50, gestureState.current.initialW * scale);
-        let newHeight = Math.max(50, gestureState.current.initialH * scale);
+        let newWidth = Math.max(20, gestureState.current.initialW * scale);
+        let newHeight = Math.max(20, gestureState.current.initialH * scale);
         
         if (object.type === 'emoji') {
           const size = Math.max(newWidth, newHeight);
@@ -110,8 +107,8 @@ export default function DraggableObject({
       } else if (isResizing) {
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
-        let newWidth = Math.max(50, startRect.current.w + dx);
-        let newHeight = Math.max(50, startRect.current.h + dy);
+        let newWidth = Math.max(20, startRect.current.w + dx);
+        let newHeight = Math.max(20, startRect.current.h + dy);
         
         if (object.type === 'emoji') {
           const size = Math.max(newWidth, newHeight);
@@ -245,13 +242,12 @@ export default function DraggableObject({
       onPointerDown={handlePointerDown}
       onDoubleClick={handleDoubleClick}
     >
-      {/* Content Rendering */}
-      <div className="w-full h-full overflow-hidden flex items-center justify-center p-2">
+      <div className="w-full h-full flex items-center justify-center p-0 overflow-hidden">
         {object.type === 'text' && (
           <textarea
             ref={textareaRef}
             className={cn(
-              "w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold transition-opacity",
+              "w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold transition-opacity p-2",
               !isEditing ? "pointer-events-none select-none cursor-move" : "cursor-text touch-auto"
             )}
             style={{ fontSize: `${object.fontSize}px`, color: object.color || 'inherit' }}
@@ -265,10 +261,10 @@ export default function DraggableObject({
           />
         )}
         {object.type === 'image' && (
-          <div className="relative w-full h-full pointer-events-none">
+          <div className="relative w-full h-full pointer-events-none p-2">
             <img
               src={object.content}
-              alt="User uploaded content"
+              alt="User content"
               className="w-full h-full object-contain"
             />
           </div>
@@ -281,9 +277,23 @@ export default function DraggableObject({
             {object.content}
           </div>
         )}
+        {object.type === 'path' && (
+          <svg
+            className="w-full h-full pointer-events-none overflow-visible"
+            viewBox={`0 0 ${object.width} ${object.height}`}
+          >
+            <path
+              d={object.content}
+              fill="none"
+              stroke={object.color || '#000'}
+              strokeWidth={object.strokeWidth || 4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
       </div>
 
-      {/* Handles & Controls (Visible only when selected) */}
       {isSelected && !isEditing && (
         <>
           <div 
@@ -305,7 +315,7 @@ export default function DraggableObject({
             >
               <Trash2 className="w-4 h-4" />
             </button>
-            {object.type !== 'image' && (
+            {(object.type === 'text' || object.type === 'emoji') && (
               <>
                 <button 
                   onPointerDown={(e) => e.stopPropagation()}
