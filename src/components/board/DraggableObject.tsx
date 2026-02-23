@@ -47,7 +47,7 @@ export default function DraggableObject({
       textarea.style.height = '0px';
       const scrollHeight = textarea.scrollHeight;
       textarea.style.height = currentStyleHeight;
-      const targetHeight = scrollHeight + 4;
+      const targetHeight = Math.max(40, scrollHeight + 4);
 
       if (Math.abs(targetHeight - object.height) > 2) {
         onUpdate({ height: targetHeight });
@@ -247,13 +247,14 @@ export default function DraggableObject({
           <textarea
             ref={textareaRef}
             className={cn(
-              "w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold transition-opacity p-2",
+              "w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold transition-opacity p-2 placeholder:text-muted-foreground/60",
               !isEditing ? "pointer-events-none select-none cursor-move" : "cursor-text touch-auto"
             )}
             style={{ fontSize: `${object.fontSize}px`, color: object.color || 'inherit' }}
             value={object.content}
             onChange={handleTextChange}
             onBlur={handleBlur}
+            placeholder="Enter Text"
             readOnly={!isEditing}
             onPointerDown={(e) => {
               if (isEditing) e.stopPropagation();

@@ -203,7 +203,7 @@ export default function Toolbar({
         </button>
 
         <button
-          onClick={() => onAdd('text', 'New Text Annotation')}
+          onClick={() => onAdd('text', '')}
           className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
           title="Add Text"
         >
