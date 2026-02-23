@@ -175,167 +175,174 @@ export default function Toolbar({
   const toolButtonClass = "w-14 h-14 flex flex-col items-center justify-center rounded-xl transition-all shadow-sm border border-border";
 
   return (
-    <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px] z-[10000] overflow-y-auto max-h-[90vh]">
-      <button
-        onClick={() => onToolChange('select')}
-        className={cn(
-          toolButtonClass, 
-          activeTool === 'select' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
-        )}
-        title="Select Tool"
-      >
-        <MousePointer2 className="w-6 h-6 mb-0.5" />
-        <span className="text-[10px] font-bold uppercase">Select</span>
-      </button>
+    <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[10000] pointer-events-none">
+      {/* Main Toolbar */}
+      <div className="flex flex-col gap-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px] pointer-events-auto">
+        <button
+          onClick={() => onToolChange('select')}
+          className={cn(
+            toolButtonClass, 
+            activeTool === 'select' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+          )}
+          title="Select Tool"
+        >
+          <MousePointer2 className="w-6 h-6 mb-0.5" />
+          <span className="text-[10px] font-bold uppercase">Select</span>
+        </button>
 
-      <button
-        onClick={() => onToolChange('pen')}
-        className={cn(
-          toolButtonClass, 
-          activeTool === 'pen' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
-        )}
-        title="Pen Tool"
-      >
-        <Pencil className="w-6 h-6 mb-0.5" />
-        <span className="text-[10px] font-bold uppercase">Pen</span>
-      </button>
+        <button
+          onClick={() => onToolChange('pen')}
+          className={cn(
+            toolButtonClass, 
+            activeTool === 'pen' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+          )}
+          title="Pen Tool"
+        >
+          <Pencil className="w-6 h-6 mb-0.5" />
+          <span className="text-[10px] font-bold uppercase">Pen</span>
+        </button>
 
-      {/* Settings section when Pen is active */}
-      {activeTool === 'pen' && (
-        <div className="flex flex-col gap-4 items-center animate-in slide-in-from-top-2 duration-200">
-          <div className="h-px bg-border w-full" />
-          <div className="w-full px-1">
-            <Slider
-              value={[penWidth]}
-              min={1}
-              max={20}
-              step={1}
-              onValueChange={(v) => onPenWidthChange(v[0])}
-              className="w-full h-8"
-              title="Thickness"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {BASIC_COLORS.map((color) => (
-              <button
-                key={color.value}
-                onClick={() => onPenColorChange(color.value)}
-                className={cn(
-                  "w-6 h-6 rounded-full border border-border shadow-inner transition-transform hover:scale-110",
-                  penColor === color.value ? "ring-2 ring-primary ring-offset-1 scale-110" : ""
-                )}
-                style={{ backgroundColor: color.value }}
-                title={color.name}
+        <button
+          onClick={() => onAdd('text', 'New Text Annotation')}
+          className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+          title="Add Text"
+        >
+          <Type className="w-6 h-6 mb-0.5" />
+          <span className="text-[10px] font-bold uppercase">Text</span>
+        </button>
+
+        <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
+          <DialogTrigger asChild>
+            <button
+              className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+              title="Add Image"
+            >
+              <ImageIcon className="w-6 h-6 mb-0.5" />
+              <span className="text-[10px] font-bold uppercase">Image</span>
+            </button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Insert Image from URL</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleImageSubmit} className="space-y-4">
+              <Input 
+                placeholder="https://example.com/image.png" 
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
               />
-            ))}
+              <Button type="submit" className="w-full">Add Image</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
+          <DialogTrigger asChild>
+            <button
+              className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+              title="Add Emoji"
+            >
+              <Smile className="w-6 h-6 mb-0.5" />
+              <span className="text-[10px] font-bold uppercase">Emoji</span>
+            </button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[450px] p-0 overflow-hidden">
+            <div className="p-4 border-b bg-muted/30">
+              <DialogHeader className="mb-4">
+                <DialogTitle className="flex items-center gap-2">
+                  <Smile className="w-5 h-5 text-primary" />
+                  Emoji Library
+                </DialogTitle>
+              </DialogHeader>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Search emojis..." 
+                  className="pl-10 h-11"
+                  value={emojiSearch}
+                  onChange={(e) => setEmojiSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <ScrollArea className="h-[400px]">
+              <div className="p-4 space-y-6">
+                {filteredEmojiCategories.map((category) => (
+                  <div key={category.category}>
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">{category.category}</h4>
+                    <div className="grid grid-cols-7 gap-1">
+                      {category.items.map((item) => (
+                        <button
+                          key={item.char}
+                          onClick={() => {
+                            onAdd('emoji', item.char);
+                            setIsEmojiDialogOpen(false);
+                            setEmojiSearch('');
+                          }}
+                          className="text-2xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 rounded-xl"
+                        >
+                          {item.char}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </DialogContent>
+        </Dialog>
+
+        <div className="h-px bg-border my-1" />
+
+        <button
+          onClick={onToggleAI}
+          disabled={!hasContent}
+          className={cn(
+            toolButtonClass, 
+            isAIActive ? "bg-accent text-white" : "bg-primary text-white hover:bg-primary/90 disabled:opacity-50"
+          )}
+          title="AI Assistant"
+        >
+          <Sparkles className="w-6 h-6 mb-0.5" />
+          <span className="text-[10px] font-bold uppercase">AI Tool</span>
+        </button>
+      </div>
+
+      {/* Separate Pen Settings Toolbar */}
+      {activeTool === 'pen' && (
+        <div className="w-[160px] bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
+          <div className="space-y-4">
+            <div>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Thickness</p>
+              <Slider
+                value={[penWidth]}
+                min={1}
+                max={20}
+                step={1}
+                onValueChange={(v) => onPenWidthChange(v[0])}
+                className="w-full h-8"
+              />
+            </div>
+            
+            <div>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Color</p>
+              <div className="flex flex-wrap gap-2">
+                {BASIC_COLORS.map((color) => (
+                  <button
+                    key={color.value}
+                    onClick={() => onPenColorChange(color.value)}
+                    className={cn(
+                      "w-8 h-8 rounded-full border border-border shadow-inner transition-transform hover:scale-110",
+                      penColor === color.value ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
+                    )}
+                    style={{ backgroundColor: color.value }}
+                    title={color.name}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="h-px bg-border w-full" />
         </div>
       )}
-
-      <button
-        onClick={() => onAdd('text', 'New Text Annotation')}
-        className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
-        title="Add Text"
-      >
-        <Type className="w-6 h-6 mb-0.5" />
-        <span className="text-[10px] font-bold uppercase">Text</span>
-      </button>
-
-      <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
-        <DialogTrigger asChild>
-          <button
-            className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
-            title="Add Image"
-          >
-            <ImageIcon className="w-6 h-6 mb-0.5" />
-            <span className="text-[10px] font-bold uppercase">Image</span>
-          </button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Insert Image from URL</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleImageSubmit} className="space-y-4">
-            <Input 
-              placeholder="https://example.com/image.png" 
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-            />
-            <Button type="submit" className="w-full">Add Image</Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
-        <DialogTrigger asChild>
-          <button
-            className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
-            title="Add Emoji"
-          >
-            <Smile className="w-6 h-6 mb-0.5" />
-            <span className="text-[10px] font-bold uppercase">Emoji</span>
-          </button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-[450px] p-0 overflow-hidden">
-          <div className="p-4 border-b bg-muted/30">
-            <DialogHeader className="mb-4">
-              <DialogTitle className="flex items-center gap-2">
-                <Smile className="w-5 h-5 text-primary" />
-                Emoji Library
-              </DialogTitle>
-            </DialogHeader>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input 
-                placeholder="Search emojis..." 
-                className="pl-10 h-11"
-                value={emojiSearch}
-                onChange={(e) => setEmojiSearch(e.target.value)}
-              />
-            </div>
-          </div>
-          <ScrollArea className="h-[400px]">
-            <div className="p-4 space-y-6">
-              {filteredEmojiCategories.map((category) => (
-                <div key={category.category}>
-                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">{category.category}</h4>
-                  <div className="grid grid-cols-7 gap-1">
-                    {category.items.map((item) => (
-                      <button
-                        key={item.char}
-                        onClick={() => {
-                          onAdd('emoji', item.char);
-                          setIsEmojiDialogOpen(false);
-                          setEmojiSearch('');
-                        }}
-                        className="text-2xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 rounded-xl"
-                      >
-                        {item.char}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollArea>
-        </DialogContent>
-      </Dialog>
-
-      <div className="h-px bg-border my-1" />
-
-      <button
-        onClick={onToggleAI}
-        disabled={!hasContent}
-        className={cn(
-          toolButtonClass, 
-          isAIActive ? "bg-accent text-white" : "bg-primary text-white hover:bg-primary/90 disabled:opacity-50"
-        )}
-        title="AI Assistant"
-      >
-        <Sparkles className="w-6 h-6 mb-0.5" />
-        <span className="text-[10px] font-bold uppercase">AI Tool</span>
-      </button>
     </div>
   );
 }
