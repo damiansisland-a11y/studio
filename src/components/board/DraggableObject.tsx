@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -82,9 +83,15 @@ export default function DraggableObject({
         const scale = currentDist / gestureState.current.initialDist;
         const angleDiff = (currentAngle - gestureState.current.initialAngle) * (180 / Math.PI);
 
-        const newWidth = Math.max(50, gestureState.current.initialW * scale);
-        const newHeight = Math.max(50, gestureState.current.initialH * scale);
+        let newWidth = Math.max(50, gestureState.current.initialW * scale);
+        let newHeight = Math.max(50, gestureState.current.initialH * scale);
         
+        if (object.type === 'emoji') {
+          const size = Math.max(newWidth, newHeight);
+          newWidth = size;
+          newHeight = size;
+        }
+
         const updates: Partial<BoardObject> = {
           width: newWidth,
           height: newHeight,
@@ -92,7 +99,7 @@ export default function DraggableObject({
         };
 
         if (object.type === 'emoji') {
-          updates.fontSize = Math.min(newWidth, newHeight) * 0.8;
+          updates.fontSize = newWidth * 0.7;
         }
 
         onUpdate(updates);
@@ -103,16 +110,22 @@ export default function DraggableObject({
       } else if (isResizing) {
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
-        const newWidth = Math.max(50, startRect.current.w + dx);
-        const newHeight = Math.max(50, startRect.current.h + dy);
+        let newWidth = Math.max(50, startRect.current.w + dx);
+        let newHeight = Math.max(50, startRect.current.h + dy);
         
+        if (object.type === 'emoji') {
+          const size = Math.max(newWidth, newHeight);
+          newWidth = size;
+          newHeight = size;
+        }
+
         const updates: Partial<BoardObject> = { 
           width: newWidth, 
           height: newHeight 
         };
 
         if (object.type === 'emoji') {
-          updates.fontSize = Math.min(newWidth, newHeight) * 0.8;
+          updates.fontSize = newWidth * 0.7;
         }
 
         onUpdate(updates);
@@ -296,14 +309,30 @@ export default function DraggableObject({
               <>
                 <button 
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => onUpdate({ fontSize: (object.fontSize || 0) + 4 })}
+                  onClick={() => {
+                    const newFontSize = (object.fontSize || 0) + 4;
+                    if (object.type === 'emoji') {
+                      const newSize = newFontSize / 0.7;
+                      onUpdate({ fontSize: newFontSize, width: newSize, height: newSize });
+                    } else {
+                      onUpdate({ fontSize: newFontSize });
+                    }
+                  }}
                   className="p-2 hover:bg-primary/10 rounded-md text-primary"
                 >
                   <span className="font-bold">+</span>
                 </button>
                 <button 
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => onUpdate({ fontSize: Math.max(12, (object.fontSize || 0) - 4) })}
+                  onClick={() => {
+                    const newFontSize = Math.max(12, (object.fontSize || 0) - 4);
+                    if (object.type === 'emoji') {
+                      const newSize = newFontSize / 0.7;
+                      onUpdate({ fontSize: newFontSize, width: newSize, height: newSize });
+                    } else {
+                      onUpdate({ fontSize: newFontSize });
+                    }
+                  }}
                   className="p-2 hover:bg-primary/10 rounded-md text-primary"
                 >
                   <span className="font-bold">-</span>

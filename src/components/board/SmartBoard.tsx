@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useCallback, useRef } from 'react';
@@ -16,16 +17,30 @@ export default function SmartBoard() {
 
   const addObject = useCallback((type: BoardObjectType, content: string) => {
     const id = Math.random().toString(36).substring(7);
+    
+    let width = 200;
+    let height = 80;
+    let fontSize = 24;
+
+    if (type === 'image') {
+      width = 300;
+      height = 200;
+    } else if (type === 'emoji') {
+      width = 120;
+      height = 120;
+      fontSize = 84; // 120 * 0.7
+    }
+
     const newObject: BoardObject = {
       id,
       type,
       content,
-      x: window.innerWidth / 2 - 100,
-      y: window.innerHeight / 2 - 50,
-      width: type === 'image' ? 300 : 200,
-      height: type === 'image' ? 200 : 80,
+      x: window.innerWidth / 2 - width / 2,
+      y: window.innerHeight / 2 - height / 2,
+      width,
+      height,
       rotation: 0,
-      fontSize: type === 'text' ? 24 : 48,
+      fontSize,
       zIndex: nextZIndex.current++,
     };
 
