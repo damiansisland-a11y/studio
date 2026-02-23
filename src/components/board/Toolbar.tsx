@@ -307,32 +307,32 @@ export default function Toolbar({
         </button>
       </div>
 
-      {/* Separate Pen Settings Toolbar */}
+      {/* Separate Pen Settings Toolbar - More compact height */}
       {activeTool === 'pen' && (
-        <div className="w-[160px] bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
-          <div className="space-y-4">
+        <div className="w-[160px] bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
+          <div className="space-y-3">
             <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Thickness</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Thickness</p>
               <Slider
                 value={[penWidth]}
                 min={1}
                 max={20}
                 step={1}
                 onValueChange={(v) => onPenWidthChange(v[0])}
-                className="w-full h-8"
+                className="w-full h-6"
               />
             </div>
             
             <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Color</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Color</p>
+              <div className="flex flex-row gap-2 justify-between">
                 {BASIC_COLORS.map((color) => (
                   <button
                     key={color.value}
                     onClick={() => onPenColorChange(color.value)}
                     className={cn(
-                      "w-8 h-8 rounded-full border border-border shadow-inner transition-transform hover:scale-110",
-                      penColor === color.value ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
+                      "w-6 h-6 rounded-full border border-border shadow-inner transition-transform hover:scale-110",
+                      penColor === color.value ? "ring-2 ring-primary ring-offset-1 scale-110" : ""
                     )}
                     style={{ backgroundColor: color.value }}
                     title={color.name}
