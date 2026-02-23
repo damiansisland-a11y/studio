@@ -29,12 +29,179 @@ interface ToolbarProps {
   hasContent: boolean;
 }
 
+// Enhanced Emoji Data with searchable keywords
 const EMOJI_DATA = [
-  { category: 'Smilies', items: ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻', '💀', '👽', '👾', '🤖', '🎃'] },
-  { category: 'Gestures', items: ['👋', '🤚', '🖐', '✋', '🖖', '👌', '🤏', '✌️', '🤞', '🤟', '🤘', '🤙', '👈', '👉', '👆', '🖕', '👇', '☝️', '👍', '👎', '✊', '👊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝', '🙏', '✍️', '💅', '🤳', '💪', '🧠', '👀', '👁', '👅', '👄'] },
-  { category: 'Nature', items: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐒', '🐔', '🐧', '🐦', '🐤', '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞', '🐜', '🦟', '🐢', '🐍', '🦎', '🦖', '🐙', '🦑', '🦐', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🐊', '🐅', '🐆', '🦓', '🦍', '🐘', '🦏', '🐪', '🐫', '🦒', '🐎', '🐐', '🐑', '🐕', '🐩', '🐈', '🐓', '🦃', '🕊', '🐇', '🐁', '🐀', '🐿', '🦔', '🐾', '🐉', '🐲', '🌵', '🎄', '🌲', '🌳', '🌴', '🌱', '🌿', '☘️', '🍀', '🎍', '🎋', '🍃', '🍂', '🍁', '🍄', '🌾', '💐', '🌷', '🌹', '🥀', '🌺', '🌸', '🌼', '🌻', '🌞', '🌝', '🌛', '🌜', '🌚', '🌕', '🌖', '🌗', '🌘', '🌑', '🌓', '🌔', '🌙', '🌎', '🌍', '🌏', '🪐', '💫', '⭐️', '🌟', '✨', '⚡️', '☄️', '💥', '🔥', '🌪', '🌈', '☀️', '🌤', '⛅️', '🌥', '☁️', '🌦', '🌧', '⛈', '🌩', '🌨', '❄️', '☃️', '⛄️', '🌬', '💨', '💧', '💦', '☔️', '☂️', '🌊', '🌫'] },
-  { category: 'Food', items: ['🍏', '🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🍆', '🥑', '🥦', '🥬', '🥒', '🌶', '🌽', '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🥯', '🍞', '🥖', '🥨', '🧀', '🥚', '🍳', '🧈', '🥞', '🧇', '🥓', '🥩', '🍗', '🍖', '🦴', '🌭', '🍔', '🍟', '🍕', '🥪', '🥙', '🧆', '🌮', '🌯', '🥗', '🥘', '🥫', '🍝', '🍜', '🍲', '🍛', '🍣', '🍱', '🥟', '🍤', '🍙', '🍚', '🍘', '🍥', '🥠', '🍢', '🍡', '🍧', '🍨', '🍦', '🥧', '🧁', '🍰', '🎂', '🍮', '🍭', '🍬', '🍫', '🍿', '🍩', '🍪', '🌰', '🥜', '🍯', '🥛', '🍼', '☕️', '🍵', '🥤', '🍶', '🍺', '🍻', '🥂', '🍷', '🥃', '🍸', '🍹', '🧉', '🍾', '🧊', '🥄', '🍴', '🍽', '🥣', '🥡', '🥢', '🧂'] },
-  { category: 'Education', items: ['📚', '📖', '📓', '📒', '📃', '📜', '📄', '📝', '📁', '📂', '📅', '📆', '📈', '📉', '📊', '📋', '📌', '📍', '📎', '📏', '📐', '✂️', '🖊', '🖋', '✒️', '🖌', '🖍', '🔍', '🔬', '🔭', '📡', '💡', '🎓', '🏫', '🏛', '🧪', '🧬', '🧠', '💻', '🖥', '🖨', '⌨️', '🖱'] },
+  { 
+    category: 'Smilies', 
+    items: [
+      { char: '😀', keywords: 'smile happy grin' }, { char: '😃', keywords: 'smile happy big' },
+      { char: '😄', keywords: 'smile happy joy' }, { char: '😁', keywords: 'grin beam' },
+      { char: '😆', keywords: 'laugh squint' }, { char: '😅', keywords: 'sweat smile' },
+      { char: '😂', keywords: 'joy tears laugh' }, { char: '🤣', keywords: 'rofl floor' },
+      { char: '😊', keywords: 'blush smile' }, { char: '😇', keywords: 'halo angel' },
+      { char: '🙂', keywords: 'slightly smile' }, { char: '🙃', keywords: 'upside down' },
+      { char: '😉', keywords: 'wink' }, { char: '😌', keywords: 'relieved' },
+      { char: '😍', keywords: 'heart eyes love' }, { char: '🥰', keywords: 'hearts smiling' },
+      { char: '😘', keywords: 'kiss heart' }, { char: '😋', keywords: 'yum delicious' },
+      { char: '😛', keywords: 'tongue' }, { char: '😜', keywords: 'wink tongue' },
+      { char: '🤪', keywords: 'zany' }, { char: '🤨', keywords: 'raised eyebrow' },
+      { char: '🧐', keywords: 'monocle' }, { char: '🤓', keywords: 'nerd glasses' },
+      { char: '😎', keywords: 'cool sunglasses' }, { char: '🤩', keywords: 'star struck' },
+      { char: '🥳', keywords: 'party' }, { char: '😏', keywords: 'smirk' },
+      { char: '😒', keywords: 'unamused' }, { char: '😞', keywords: 'disappointed' },
+      { char: '😔', keywords: 'pensive' }, { char: '😟', keywords: 'worried' },
+      { char: '😕', keywords: 'confused' }, { char: '🙁', keywords: 'slightly frown' },
+      { char: '☹️', keywords: 'frown' }, { char: '😣', keywords: 'persevere' },
+      { char: '😖', keywords: 'confounded' }, { char: '😫', keywords: 'tired' },
+      { char: '😩', keywords: 'weary' }, { char: '🥺', keywords: 'pleading' },
+      { char: '😢', keywords: 'cry sad' }, { char: '😭', keywords: 'sob loud' },
+      { char: '😤', keywords: 'triumph steam' }, { char: '😠', keywords: 'angry' },
+      { char: '😡', keywords: 'pout red' }, { char: '🤬', keywords: 'symbols mouth' },
+      { char: '🤯', keywords: 'exploding head' }, { char: '😳', keywords: 'flushed' },
+      { char: '🥵', keywords: 'hot heat' }, { char: '🥶', keywords: 'cold ice' },
+      { char: '😱', keywords: 'fear scream' }, { char: '😨', keywords: 'fear' },
+      { char: '😰', keywords: 'anxious sweat' }, { char: '😥', keywords: 'sad sweat' },
+      { char: '😓', keywords: 'cold sweat' }, { char: '🤗', keywords: 'hugging' },
+      { char: '🤔', keywords: 'thinking' }, { char: '🤭', keywords: 'hand mouth' },
+      { char: '🤫', keywords: 'shushing' }, { char: '🤥', keywords: 'lying' },
+      { char: '😶', keywords: 'no mouth' }, { char: '😐', keywords: 'neutral' },
+      { char: '😑', keywords: 'expressionless' }, { char: '😬', keywords: 'grimace' },
+      { char: '🙄', keywords: 'eye roll' }, { char: '😯', keywords: 'hushed' },
+      { char: '😦', keywords: 'frown mouth' }, { char: '😧', keywords: 'anguished' },
+      { char: '😮', keywords: 'open mouth' }, { char: '😲', keywords: 'astonished' },
+      { char: '🥱', keywords: 'yawn' }, { char: '😴', keywords: 'sleep' },
+      { char: '🤤', keywords: 'drool' }, { char: '😪', keywords: 'sleepy' },
+      { char: '😵', keywords: 'dizzy' }, { char: '🤐', keywords: 'zipper' },
+      { char: '🥴', keywords: 'woozy' }, { char: '🤢', keywords: 'nauseated' },
+      { char: '🤮', keywords: 'vomit' }, { char: '🤧', keywords: 'sneeze' },
+      { char: '😷', keywords: 'mask' }, { char: '🤒', keywords: 'thermometer' },
+      { char: '🤕', keywords: 'bandage' }, { char: '🤑', keywords: 'money' },
+      { char: '🤠', keywords: 'cowboy' }, { char: '😈', keywords: 'smiling devil' },
+      { char: '👿', keywords: 'angry devil' }, { char: '👹', keywords: 'ogre' },
+      { char: '👺', keywords: 'goblin' }, { char: '🤡', keywords: 'clown' },
+      { char: '💩', keywords: 'poop' }, { char: '👻', keywords: 'ghost' },
+      { char: '💀', keywords: 'skull' }, { char: '👽', keywords: 'alien' },
+      { char: '👾', keywords: 'alien monster' }, { char: '🤖', keywords: 'robot' },
+      { char: '🎃', keywords: 'pumpkin jack' }
+    ] 
+  },
+  { 
+    category: 'Gestures', 
+    items: [
+      { char: '👋', keywords: 'wave hand' }, { char: '🤚', keywords: 'raised back' },
+      { char: '🖐', keywords: 'hand splayed' }, { char: '✋', keywords: 'raised hand' },
+      { char: '🖖', keywords: 'vulcan' }, { char: '👌', keywords: 'ok' },
+      { char: '🤏', keywords: 'pinching' }, { char: '✌️', keywords: 'victory peace' },
+      { char: '🤞', keywords: 'fingers crossed' }, { char: '🤟', keywords: 'love-you gesture' },
+      { char: '🤘', keywords: 'horns' }, { char: '🤙', keywords: 'call me' },
+      { char: '👈', keywords: 'point left' }, { char: '👉', keywords: 'point right' },
+      { char: '👆', keywords: 'point up' }, { char: '🖕', keywords: 'middle finger' },
+      { char: '👇', keywords: 'point down' }, { char: '☝️', keywords: 'index up' },
+      { char: '👍', keywords: 'thumbs up' }, { char: '👎', keywords: 'thumbs down' },
+      { char: '✊', keywords: 'fist' }, { char: '👊', keywords: 'punching' },
+      { char: '🤛', keywords: 'left fist' }, { char: '🤜', keywords: 'right fist' },
+      { char: '👏', keywords: 'clapping' }, { char: '🙌', keywords: 'raising hands' },
+      { char: '👐', keywords: 'open hands' }, { char: '🤲', keywords: 'palms up' },
+      { char: '🤝', keywords: 'handshake' }, { char: '🙏', keywords: 'pray please' },
+      { char: '✍️', keywords: 'writing' }, { char: '💅', keywords: 'nail polish' },
+      { char: '🤳', keywords: 'selfie' }, { char: '💪', keywords: 'biceps flex' },
+      { char: '🧠', keywords: 'brain' }, { char: '👀', keywords: 'eyes' },
+      { char: '👁', keywords: 'eye' }, { char: '👅', keywords: 'tongue' },
+      { char: '👄', keywords: 'mouth' }
+    ] 
+  },
+  { 
+    category: 'Nature', 
+    items: [
+      { char: '🐶', keywords: 'dog puppy' }, { char: '🐱', keywords: 'cat kitty' },
+      { char: '🐭', keywords: 'mouse' }, { char: '🐹', keywords: 'hamster' },
+      { char: '🐰', keywords: 'rabbit bunny' }, { char: '🦊', keywords: 'fox' },
+      { char: '🐻', keywords: 'bear' }, { char: '🐼', keywords: 'panda' },
+      { char: '🐨', keywords: 'koala' }, { char: '🐯', keywords: 'tiger' },
+      { char: '🦁', keywords: 'lion' }, { char: '🐮', keywords: 'cow' },
+      { char: '🐷', keywords: 'pig' }, { char: '🐸', keywords: 'frog' },
+      { char: '🐵', keywords: 'monkey' }, { char: '🐒', keywords: 'monkey' },
+      { char: '🐔', keywords: 'chicken' }, { char: '🐧', keywords: 'penguin' },
+      { char: '🐦', keywords: 'bird' }, { char: '🐤', keywords: 'chick' },
+      { char: '🦆', keywords: 'duck' }, { char: '🦅', keywords: 'eagle' },
+      { char: ' owls', keywords: 'owl' }, { char: '🦇', keywords: 'bat' },
+      { char: '🐺', keywords: 'wolf' }, { char: '🐗', keywords: 'boar' },
+      { char: '🐴', keywords: 'horse' }, { char: '🦄', keywords: 'unicorn' },
+      { char: '🐝', keywords: 'bee' }, { char: '🐛', keywords: 'bug' },
+      { char: '🦋', keywords: 'butterfly' }, { char: '🐌', keywords: 'snail' },
+      { char: '🐞', keywords: 'ladybug' }, { char: '🐜', keywords: 'ant' },
+      { char: '🐢', keywords: 'turtle' }, { char: '🐍', keywords: 'snake' },
+      { char: '🦖', keywords: 't-rex dinosaur' }, { char: '🐙', keywords: 'octopus' },
+      { char: '🐋', keywords: 'whale' }, { char: '🐬', keywords: 'dolphin' },
+      { char: '🐟', keywords: 'fish' }, { char: '🌵', keywords: 'cactus' },
+      { char: '🎄', keywords: 'christmas tree' }, { char: '🌲', keywords: 'evergreen' },
+      { char: '🌳', keywords: 'deciduous' }, { char: '🌴', keywords: 'palm' },
+      { char: '🌱', keywords: 'seedling' }, { char: '🌿', keywords: 'herb' },
+      { char: '🍀', keywords: 'clover' }, { char: '🍁', keywords: 'maple' },
+      { char: '🍄', keywords: 'mushroom' }, { char: '🌾', keywords: 'rice' },
+      { char: '💐', keywords: 'bouquet' }, { char: '🌷', keywords: 'tulip' },
+      { char: '🌹', keywords: 'rose' }, { char: '🌸', keywords: 'cherry' },
+      { char: '🌻', keywords: 'sunflower' }, { char: '🌞', keywords: 'sun' },
+      { char: '🌝', keywords: 'moon' }, { char: '🌎', keywords: 'earth' },
+      { char: '🪐', keywords: 'saturn' }, { char: '💫', keywords: 'dizzy' },
+      { char: '⭐️', keywords: 'star' }, { char: '✨', keywords: 'sparkles' },
+      { char: '🔥', keywords: 'fire' }, { char: '🌪', keywords: 'tornado' },
+      { char: '🌈', keywords: 'rainbow' }, { char: '☁️', keywords: 'cloud' },
+      { char: '❄️', keywords: 'snowflake' }, { char: '🌊', keywords: 'wave' }
+    ] 
+  },
+  { 
+    category: 'Food', 
+    items: [
+      { char: '🍏', keywords: 'apple green' }, { char: '🍎', keywords: 'apple red' },
+      { char: '🍐', keywords: 'pear' }, { char: '🍊', keywords: 'tangerine orange' },
+      { char: '🍋', keywords: 'lemon' }, { char: '🍌', keywords: 'banana' },
+      { char: '🍉', keywords: 'watermelon' }, { char: '🍇', keywords: 'grapes' },
+      { char: '🍓', keywords: 'strawberry' }, { char: '🍒', keywords: 'cherries' },
+      { char: '🍑', keywords: 'peach' }, { char: '🍍', keywords: 'pineapple' },
+      { char: '🥥', keywords: 'coconut' }, { char: '🥝', keywords: 'kiwi' },
+      { char: '🍅', keywords: 'tomato' }, { char: '🍆', keywords: 'eggplant' },
+      { char: '🥑', keywords: 'avocado' }, { char: '🥦', keywords: 'broccoli' },
+      { char: '🌶', keywords: 'chili' }, { char: '🌽', keywords: 'corn' },
+      { char: '🥕', keywords: 'carrot' }, { char: '🥯', keywords: 'bagel' },
+      { char: '🍞', keywords: 'bread' }, { char: '🧀', keywords: 'cheese' },
+      { char: '🍳', keywords: 'egg' }, { char: '🥓', keywords: 'bacon' },
+      { char: '🍔', keywords: 'hamburger' }, { char: '🍟', keywords: 'fries' },
+      { char: '🍕', keywords: 'pizza' }, { char: '🌮', keywords: 'taco' },
+      { char: '🍱', keywords: 'bento' }, { char: '🍰', keywords: 'cake' },
+      { char: '🍭', keywords: 'lollipop' }, { char: '🍫', keywords: 'chocolate' },
+      { char: '🍿', keywords: 'popcorn' }, { char: '🍩', keywords: 'donut' },
+      { char: '🍪', keywords: 'cookie' }, { char: '☕️', keywords: 'coffee' },
+      { char: '🥛', keywords: 'milk' }, { char: '🍷', keywords: 'wine' }
+    ] 
+  },
+  { 
+    category: 'Education', 
+    items: [
+      { char: '📚', keywords: 'books library' }, { char: '📖', keywords: 'book open' },
+      { char: '📓', keywords: 'notebook' }, { char: '📒', keywords: 'ledger' },
+      { char: '📃', keywords: 'page curl' }, { char: '📜', keywords: 'scroll' },
+      { char: '📄', keywords: 'page' }, { char: '📝', keywords: 'memo' },
+      { char: '📁', keywords: 'folder' }, { char: '📂', keywords: 'folder open' },
+      { char: '📅', keywords: 'calendar' }, { char: '📆', keywords: 'calendar tear' },
+      { char: '📈', keywords: 'chart up' }, { char: '📉', keywords: 'chart down' },
+      { char: '📊', keywords: 'bar chart' }, { char: '📋', keywords: 'clipboard' },
+      { char: '📌', keywords: 'pushpin' }, { char: '📍', keywords: 'round pin' },
+      { char: '📎', keywords: 'paperclip' }, { char: '📏', keywords: 'ruler' },
+      { char: '📐', keywords: 'triangle ruler' }, { char: '✂️', keywords: 'scissors' },
+      { char: '🖊', keywords: 'pen' }, { char: '🖋', keywords: 'fountain pen' },
+      { char: '✒️', keywords: 'black nib' }, { char: '🖌', keywords: 'paintbrush' },
+      { char: '🖍', keywords: 'crayon' }, { char: '🔍', keywords: 'magnifying glass' },
+      { char: '🔬', keywords: 'microscope' }, { char: '🔭', keywords: 'telescope' },
+      { char: '📡', keywords: 'satellite' }, { char: '💡', keywords: 'light bulb idea' },
+      { char: '🎓', keywords: 'graduation cap' }, { char: '🏫', keywords: 'school' },
+      { char: '🏛', keywords: 'classical building' }, { char: '🧪', keywords: 'test tube chemistry' },
+      { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
+      { char: '💻', keywords: 'laptop' }, { char: '🖥', keywords: 'desktop' },
+      { char: '🖨', keywords: 'printer' }, { char: '⌨️', keywords: 'keyboard' },
+      { char: '🖱', keywords: 'computer mouse' }
+    ] 
+  },
 ];
 
 export default function Toolbar({ onAdd, onToggleAI, isAIActive, hasContent }: ToolbarProps) {
@@ -53,12 +220,25 @@ export default function Toolbar({ onAdd, onToggleAI, isAIActive, hasContent }: T
   };
 
   const filteredEmojiCategories = useMemo(() => {
-    if (!emojiSearch) return EMOJI_DATA;
-    const searchLower = emojiSearch.toLowerCase();
-    return EMOJI_DATA.map(category => ({
-      ...category,
-      items: category.items.filter(emoji => emoji.includes(emojiSearch) || category.category.toLowerCase().includes(searchLower))
-    })).filter(category => category.items.length > 0);
+    const searchLower = emojiSearch.trim().toLowerCase();
+    if (!searchLower) return EMOJI_DATA;
+    
+    return EMOJI_DATA.map(category => {
+      // Check if the search term matches the category name
+      const categoryMatch = category.category.toLowerCase().includes(searchLower);
+      
+      // Filter items based on character or keywords
+      const filteredItems = category.items.filter(item => 
+        categoryMatch || 
+        item.char.includes(searchLower) || 
+        item.keywords.toLowerCase().includes(searchLower)
+      );
+
+      return {
+        ...category,
+        items: filteredItems
+      };
+    }).filter(category => category.items.length > 0);
   }, [emojiSearch]);
 
   const toolButtonClass = "w-14 h-14 flex flex-col items-center justify-center rounded-xl transition-all shadow-sm border border-border";
@@ -120,7 +300,7 @@ export default function Toolbar({ onAdd, onToggleAI, isAIActive, hasContent }: T
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input 
-                placeholder="Search emojis..." 
+                placeholder="Search emojis (e.g. smile, apple, book)..." 
                 className="pl-10 pr-10 h-11"
                 value={emojiSearch}
                 onChange={(e) => setEmojiSearch(e.target.value)}
@@ -144,17 +324,18 @@ export default function Toolbar({ onAdd, onToggleAI, isAIActive, hasContent }: T
                     {category.category}
                   </h4>
                   <div className="grid grid-cols-7 gap-1">
-                    {category.items.map((emoji) => (
+                    {category.items.map((item) => (
                       <button
-                        key={emoji}
+                        key={item.char}
                         onClick={() => {
-                          onAdd('emoji', emoji);
+                          onAdd('emoji', item.char);
                           setIsEmojiDialogOpen(false);
                           setEmojiSearch('');
                         }}
                         className="text-2xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 rounded-xl transition-all hover:scale-110"
+                        title={item.keywords}
                       >
-                        {emoji}
+                        {item.char}
                       </button>
                     ))}
                   </div>
