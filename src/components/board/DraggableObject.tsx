@@ -24,18 +24,61 @@ export default function DraggableObject({
   const [isResizing, setIsResizing] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  
+  // Refs for tracking pointers and gesture state
+  const activePointers = useRef<Map<number, { x: number; y: number }>>(new Map());
   const startPos = useRef({ x: 0, y: 0 });
   const startRect = useRef({ x: 0, y: 0, w: 0, h: 0, r: 0 });
+  const gestureState = useRef({
+    initialDist: 0,
+    initialAngle: 0,
+    initialW: 0,
+    initialH: 0,
+    initialR: 0,
+  });
+
   const nodeRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const getDist = (p1: { x: number, y: number }, p2: { x: number, y: number }) => {
+    return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+  };
+
+  const getAngle = (p1: { x: number, y: number }, p2: { x: number, y: number }) => {
+    return Math.atan2(p2.y - p1.y, p2.x - p1.x);
+  };
+
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
-      if (isDragging) {
+      // Update the stored position for this pointer
+      if (activePointers.current.has(e.pointerId)) {
+        activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (activePointers.current.size === 2) {
+        // Multi-touch pinch/rotate gesture
+        const pointers = Array.from(activePointers.current.values());
+        const p1 = pointers[0];
+        const p2 = pointers[1];
+
+        const currentDist = getDist(p1, p2);
+        const currentAngle = getAngle(p1, p2);
+
+        const scale = currentDist / gestureState.current.initialDist;
+        const angleDiff = (currentAngle - gestureState.current.initialAngle) * (180 / Math.PI);
+
+        onUpdate({
+          width: Math.max(50, gestureState.current.initialW * scale),
+          height: Math.max(50, gestureState.current.initialH * scale),
+          rotation: gestureState.current.initialR + angleDiff,
+        });
+      } else if (isDragging && activePointers.current.size === 1) {
+        // Standard single-finger/mouse drag
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
         onUpdate({ x: startRect.current.x + dx, y: startRect.current.y + dy });
       } else if (isResizing) {
+        // Handle-based resize
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
         onUpdate({ 
@@ -43,6 +86,7 @@ export default function DraggableObject({
           height: Math.max(50, startRect.current.h + dy) 
         });
       } else if (isRotating) {
+        // Handle-based rotation
         if (!nodeRef.current) return;
         const rect = nodeRef.current.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
@@ -52,17 +96,20 @@ export default function DraggableObject({
       }
     };
 
-    const handlePointerUp = () => {
-      setIsDragging(false);
-      setIsResizing(false);
-      setIsRotating(false);
+    const handlePointerUp = (e: PointerEvent) => {
+      activePointers.current.delete(e.pointerId);
+      
+      if (activePointers.current.size < 2) {
+        // Gesture ended or downgraded to single touch
+        setIsDragging(false);
+        setIsResizing(false);
+        setIsRotating(false);
+      }
     };
 
-    if (isDragging || isResizing || isRotating) {
-      window.addEventListener('pointermove', handlePointerMove);
-      window.addEventListener('pointerup', handlePointerUp);
-      window.addEventListener('pointercancel', handlePointerUp);
-    }
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -82,14 +129,30 @@ export default function DraggableObject({
   }, [isEditing]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (isEditing) return; // Don't drag while editing
+    if (isEditing) return;
     e.stopPropagation();
-    // Use setPointerCapture to ensure events are tracked even if the finger/mouse leaves the element
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     onSelect();
-    setIsDragging(true);
-    startPos.current = { x: e.clientX, y: e.clientY };
-    startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
+
+    if (activePointers.current.size === 2) {
+      // Initialize multi-touch gesture state
+      const pointers = Array.from(activePointers.current.values());
+      gestureState.current = {
+        initialDist: getDist(pointers[0], pointers[1]),
+        initialAngle: getAngle(pointers[0], pointers[1]),
+        initialW: object.width,
+        initialH: object.height,
+        initialR: object.rotation,
+      };
+      setIsDragging(false);
+    } else {
+      // Initialize single-touch drag state
+      setIsDragging(true);
+      startPos.current = { x: e.clientX, y: e.clientY };
+      startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
+    }
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
@@ -181,11 +244,11 @@ export default function DraggableObject({
       {isSelected && !isEditing && (
         <>
           <div 
-            className="object-handle -right-2 -bottom-2 cursor-nwse-resize" 
+            className="object-handle -right-2 -bottom-2 cursor-nwse-resize md:block hidden" 
             onPointerDown={handleResizeDown}
           />
           <div 
-            className="rotation-handle -top-8 left-1/2 -translate-x-1/2 flex items-center justify-center"
+            className="rotation-handle -top-8 left-1/2 -translate-x-1/2 md:flex hidden items-center justify-center"
             onPointerDown={handleRotateDown}
           >
             <RotateCcw className="w-3 h-3 text-white" />
@@ -193,6 +256,7 @@ export default function DraggableObject({
           
           <div className="absolute -top-12 right-0 flex gap-1 bg-white border border-border rounded-lg shadow-lg p-1">
             <button 
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={onRemove}
               className="p-2 hover:bg-destructive/10 rounded-md text-destructive transition-colors"
             >
@@ -201,12 +265,14 @@ export default function DraggableObject({
             {object.type !== 'image' && (
               <>
                 <button 
+                  onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => onUpdate({ fontSize: (object.fontSize || 0) + 4 })}
                   className="p-2 hover:bg-primary/10 rounded-md text-primary"
                 >
                   <span className="font-bold">+</span>
                 </button>
                 <button 
+                  onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => onUpdate({ fontSize: Math.max(12, (object.fontSize || 0) - 4) })}
                   className="p-2 hover:bg-primary/10 rounded-md text-primary"
                 >
