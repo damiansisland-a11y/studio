@@ -23,9 +23,11 @@ export default function DraggableObject({
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const startPos = useRef({ x: 0, y: 0 });
   const startRect = useRef({ x: 0, y: 0, w: 0, h: 0, r: 0 });
   const nodeRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -69,7 +71,18 @@ export default function DraggableObject({
     };
   }, [isDragging, isResizing, isRotating, onUpdate]);
 
+  useEffect(() => {
+    if (isEditing && textareaRef.current) {
+      textareaRef.current.focus();
+      textareaRef.current.setSelectionRange(
+        textareaRef.current.value.length,
+        textareaRef.current.value.length
+      );
+    }
+  }, [isEditing]);
+
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (isEditing) return; // Don't drag while editing
     e.stopPropagation();
     // Use setPointerCapture to ensure events are tracked even if the finger/mouse leaves the element
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -77,6 +90,13 @@ export default function DraggableObject({
     setIsDragging(true);
     startPos.current = { x: e.clientX, y: e.clientY };
     startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
+  };
+
+  const handleDoubleClick = (e: React.MouseEvent) => {
+    if (object.type === 'text') {
+      setIsEditing(true);
+      onSelect();
+    }
   };
 
   const handleResizeDown = (e: React.PointerEvent) => {
@@ -99,12 +119,17 @@ export default function DraggableObject({
     onUpdate({ content: e.target.value });
   };
 
+  const handleBlur = () => {
+    setIsEditing(false);
+  };
+
   return (
     <div
       ref={nodeRef}
       className={cn(
         "absolute cursor-move group select-none transition-shadow touch-none",
-        isSelected ? "ring-2 ring-primary shadow-xl z-[9999]" : "hover:ring-1 hover:ring-primary/50"
+        isSelected ? "ring-2 ring-primary shadow-xl z-[9999]" : "hover:ring-1 hover:ring-primary/50",
+        isEditing && "cursor-text"
       )}
       style={{
         left: object.x,
@@ -115,16 +140,25 @@ export default function DraggableObject({
         zIndex: object.zIndex,
       }}
       onPointerDown={handlePointerDown}
+      onDoubleClick={handleDoubleClick}
     >
       {/* Content Rendering */}
       <div className="w-full h-full overflow-hidden flex items-center justify-center p-2">
         {object.type === 'text' && (
           <textarea
-            className="w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold cursor-text touch-auto"
+            ref={textareaRef}
+            className={cn(
+              "w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold transition-opacity",
+              !isEditing ? "pointer-events-none select-none cursor-move" : "cursor-text touch-auto"
+            )}
             style={{ fontSize: `${object.fontSize}px`, color: object.color || 'inherit' }}
             value={object.content}
             onChange={handleTextChange}
-            onPointerDown={(e) => e.stopPropagation()}
+            onBlur={handleBlur}
+            readOnly={!isEditing}
+            onPointerDown={(e) => {
+              if (isEditing) e.stopPropagation();
+            }}
           />
         )}
         {object.type === 'image' && (
@@ -144,7 +178,7 @@ export default function DraggableObject({
       </div>
 
       {/* Handles & Controls (Visible only when selected) */}
-      {isSelected && (
+      {isSelected && !isEditing && (
         <>
           <div 
             className="object-handle -right-2 -bottom-2 cursor-nwse-resize" 
