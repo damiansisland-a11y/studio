@@ -35,6 +35,7 @@ export default function DraggableObject({
     initialW: 0,
     initialH: 0,
     initialR: 0,
+    initialFontSize: 0,
   });
 
   const nodeRef = useRef<HTMLDivElement>(null);
@@ -44,15 +45,10 @@ export default function DraggableObject({
   useEffect(() => {
     if (object.type === 'text' && textareaRef.current && !isResizing) {
       const textarea = textareaRef.current;
-      
-      // We need to measure the content height. 
-      // We temporarily set height to 0 to get an accurate scrollHeight.
       const currentStyleHeight = textarea.style.height;
       textarea.style.height = '0px';
       const scrollHeight = textarea.scrollHeight;
       textarea.style.height = currentStyleHeight;
-
-      // Add a small buffer for the cursor/padding
       const targetHeight = scrollHeight + 4;
 
       if (Math.abs(targetHeight - object.height) > 2) {
@@ -71,13 +67,11 @@ export default function DraggableObject({
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
-      // Update the stored position for this pointer
       if (activePointers.current.has(e.pointerId)) {
         activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
 
       if (activePointers.current.size === 2) {
-        // Multi-touch pinch/rotate gesture
         const pointers = Array.from(activePointers.current.values());
         const p1 = pointers[0];
         const p2 = pointers[1];
@@ -88,26 +82,41 @@ export default function DraggableObject({
         const scale = currentDist / gestureState.current.initialDist;
         const angleDiff = (currentAngle - gestureState.current.initialAngle) * (180 / Math.PI);
 
-        onUpdate({
-          width: Math.max(50, gestureState.current.initialW * scale),
-          height: Math.max(50, gestureState.current.initialH * scale),
+        const newWidth = Math.max(50, gestureState.current.initialW * scale);
+        const newHeight = Math.max(50, gestureState.current.initialH * scale);
+        
+        const updates: Partial<BoardObject> = {
+          width: newWidth,
+          height: newHeight,
           rotation: gestureState.current.initialR + angleDiff,
-        });
+        };
+
+        if (object.type === 'emoji') {
+          updates.fontSize = Math.min(newWidth, newHeight) * 0.8;
+        }
+
+        onUpdate(updates);
       } else if (isDragging && activePointers.current.size === 1) {
-        // Standard single-finger/mouse drag
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
         onUpdate({ x: startRect.current.x + dx, y: startRect.current.y + dy });
       } else if (isResizing) {
-        // Handle-based resize
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
-        onUpdate({ 
-          width: Math.max(50, startRect.current.w + dx), 
-          height: Math.max(50, startRect.current.h + dy) 
-        });
+        const newWidth = Math.max(50, startRect.current.w + dx);
+        const newHeight = Math.max(50, startRect.current.h + dy);
+        
+        const updates: Partial<BoardObject> = { 
+          width: newWidth, 
+          height: newHeight 
+        };
+
+        if (object.type === 'emoji') {
+          updates.fontSize = Math.min(newWidth, newHeight) * 0.8;
+        }
+
+        onUpdate(updates);
       } else if (isRotating) {
-        // Handle-based rotation
         if (!nodeRef.current) return;
         const rect = nodeRef.current.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
@@ -119,9 +128,7 @@ export default function DraggableObject({
 
     const handlePointerUp = (e: PointerEvent) => {
       activePointers.current.delete(e.pointerId);
-      
       if (activePointers.current.size < 2) {
-        // Gesture ended or downgraded to single touch
         setIsDragging(false);
         setIsResizing(false);
         setIsRotating(false);
@@ -137,7 +144,7 @@ export default function DraggableObject({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [isDragging, isResizing, isRotating, onUpdate]);
+  }, [isDragging, isResizing, isRotating, onUpdate, object.type]);
 
   useEffect(() => {
     if (isEditing && textareaRef.current) {
@@ -158,7 +165,6 @@ export default function DraggableObject({
     onSelect();
 
     if (activePointers.current.size === 2) {
-      // Initialize multi-touch gesture state
       const pointers = Array.from(activePointers.current.values());
       gestureState.current = {
         initialDist: getDist(pointers[0], pointers[1]),
@@ -166,10 +172,10 @@ export default function DraggableObject({
         initialW: object.width,
         initialH: object.height,
         initialR: object.rotation,
+        initialFontSize: object.fontSize || 0,
       };
       setIsDragging(false);
     } else {
-      // Initialize single-touch drag state
       setIsDragging(true);
       startPos.current = { x: e.clientX, y: e.clientY };
       startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
@@ -255,7 +261,10 @@ export default function DraggableObject({
           </div>
         )}
         {object.type === 'emoji' && (
-          <div style={{ fontSize: `${object.fontSize}px` }}>
+          <div 
+            className="flex items-center justify-center"
+            style={{ fontSize: `${object.fontSize}px`, lineHeight: 1 }}
+          >
             {object.content}
           </div>
         )}
