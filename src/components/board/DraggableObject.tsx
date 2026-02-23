@@ -3,8 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BoardObject } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { RotateCcw, X, Trash2, Maximize2, Type } from 'lucide-react';
-import Image from 'next/image';
+import { RotateCcw, Trash2 } from 'lucide-react';
 
 interface DraggableObjectProps {
   object: BoardObject;
@@ -29,7 +28,7 @@ export default function DraggableObject({
   const nodeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (isDragging) {
         const dx = e.clientX - startPos.current.x;
         const dy = e.clientY - startPos.current.y;
@@ -51,40 +50,46 @@ export default function DraggableObject({
       }
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       setIsDragging(false);
       setIsResizing(false);
       setIsRotating(false);
     };
 
     if (isDragging || isResizing || isRotating) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerup', handlePointerUp);
+      window.addEventListener('pointercancel', handlePointerUp);
     }
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [isDragging, isResizing, isRotating, onUpdate]);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
+    // Use setPointerCapture to ensure events are tracked even if the finger/mouse leaves the element
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
     onSelect();
     setIsDragging(true);
     startPos.current = { x: e.clientX, y: e.clientY };
     startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
   };
 
-  const handleResizeDown = (e: React.MouseEvent) => {
+  const handleResizeDown = (e: React.PointerEvent) => {
     e.stopPropagation();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setIsResizing(true);
     startPos.current = { x: e.clientX, y: e.clientY };
     startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
   };
 
-  const handleRotateDown = (e: React.MouseEvent) => {
+  const handleRotateDown = (e: React.PointerEvent) => {
     e.stopPropagation();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setIsRotating(true);
     startPos.current = { x: e.clientX, y: e.clientY };
     startRect.current = { x: object.x, y: object.y, w: object.width, h: object.height, r: object.rotation };
@@ -98,7 +103,7 @@ export default function DraggableObject({
     <div
       ref={nodeRef}
       className={cn(
-        "absolute cursor-move group select-none transition-shadow",
+        "absolute cursor-move group select-none transition-shadow touch-none",
         isSelected ? "ring-2 ring-primary shadow-xl z-[9999]" : "hover:ring-1 hover:ring-primary/50"
       )}
       style={{
@@ -109,17 +114,17 @@ export default function DraggableObject({
         transform: `rotate(${object.rotation}deg)`,
         zIndex: object.zIndex,
       }}
-      onMouseDown={handleMouseDown}
+      onPointerDown={handlePointerDown}
     >
       {/* Content Rendering */}
       <div className="w-full h-full overflow-hidden flex items-center justify-center p-2">
         {object.type === 'text' && (
           <textarea
-            className="w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold cursor-text"
+            className="w-full h-full bg-transparent border-none outline-none resize-none text-center font-headline font-bold cursor-text touch-auto"
             style={{ fontSize: `${object.fontSize}px`, color: object.color || 'inherit' }}
             value={object.content}
             onChange={handleTextChange}
-            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
           />
         )}
         {object.type === 'image' && (
@@ -143,11 +148,11 @@ export default function DraggableObject({
         <>
           <div 
             className="object-handle -right-2 -bottom-2 cursor-nwse-resize" 
-            onMouseDown={handleResizeDown}
+            onPointerDown={handleResizeDown}
           />
           <div 
             className="rotation-handle -top-8 left-1/2 -translate-x-1/2 flex items-center justify-center"
-            onMouseDown={handleRotateDown}
+            onPointerDown={handleRotateDown}
           >
             <RotateCcw className="w-3 h-3 text-white" />
           </div>
