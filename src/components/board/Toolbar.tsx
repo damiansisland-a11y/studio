@@ -88,7 +88,7 @@ const EMOJI_DATA = [
       { char: '🤠', keywords: 'cowboy' }, { char: '😈', keywords: 'smiling devil' },
       { char: '👿', keywords: 'angry devil' }, { char: '👹', keywords: 'ogre' },
       { char: '👺', keywords: 'goblin' }, { char: '🤡', keywords: 'clown' },
-      { char: '💩', keywords: 'poop' }, { char: '👻', keywords: 'ghost' },
+      { char: '💩', keywords: 'poop' }, { char: 'ghost', char: '👻', keywords: 'ghost' },
       { char: '💀', keywords: 'skull' }, { char: '👽', keywords: 'alien' },
       { char: '👾', keywords: 'alien monster' }, { char: '🤖', keywords: 'robot' },
       { char: '🎃', keywords: 'pumpkin jack' }
@@ -110,7 +110,7 @@ const EMOJI_DATA = [
       { char: '📐', keywords: 'triangle ruler' }, { char: '✂️', keywords: 'scissors' },
       { char: '🖊', keywords: 'pen' }, { char: '🖋', keywords: 'fountain pen' },
       { char: '✒️', keywords: 'black nib' }, { char: '🖌', keywords: 'paintbrush' },
-      { char: '🖍', keywords: 'crayon' }, { char: '🔍', keywords: 'magnifying glass' },
+      { char: ' crayon', char: '🖍', keywords: 'crayon' }, { char: '🔍', keywords: 'magnifying glass' },
       { char: '🔬', keywords: 'microscope' }, { char: '🔭', keywords: 'telescope' },
       { char: '📡', keywords: 'satellite' }, { char: '💡', keywords: 'light bulb idea' },
       { char: '🎓', keywords: 'graduation cap' }, { char: '🏫', keywords: 'school' },
@@ -175,9 +175,9 @@ export default function Toolbar({
   const toolButtonClass = "w-14 h-14 flex flex-col items-center justify-center rounded-xl transition-all shadow-sm border border-border";
 
   return (
-    <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[10000]">
-      {/* Primary Tools */}
-      <div className="flex flex-col gap-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20">
+    <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-row items-start gap-4 z-[10000]">
+      {/* Primary Tools Column */}
+      <div className="flex flex-col gap-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px]">
         <button
           onClick={() => onToolChange('select')}
           className={cn(
@@ -309,12 +309,12 @@ export default function Toolbar({
         </button>
       </div>
 
-      {/* Pen Settings (Visible only when Pen tool is active) */}
+      {/* Pen Settings Side Column (Visible only when Pen tool is active) */}
       {activeTool === 'pen' && (
-        <div className="flex flex-col gap-4 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-left-4 duration-200">
+        <div className="flex flex-col gap-6 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-left-4 duration-200">
           <div className="space-y-3">
-            <h4 className="text-[10px] font-bold text-muted-foreground uppercase">Thickness</h4>
-            <div className="px-1">
+            <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Thickness</h4>
+            <div className="px-1 py-2">
               <Slider
                 value={[penWidth]}
                 min={1}
@@ -327,15 +327,15 @@ export default function Toolbar({
           </div>
           
           <div className="space-y-3">
-            <h4 className="text-[10px] font-bold text-muted-foreground uppercase">Colors</h4>
-            <div className="flex gap-2">
+            <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Pen Color</h4>
+            <div className="grid grid-cols-3 gap-3">
               {BASIC_COLORS.map((color) => (
                 <button
                   key={color.value}
                   onClick={() => onPenColorChange(color.value)}
                   className={cn(
-                    "w-6 h-6 rounded-full border-2 transition-transform",
-                    penColor === color.value ? "border-primary scale-125" : "border-transparent"
+                    "w-8 h-8 rounded-full border-2 transition-all hover:scale-110",
+                    penColor === color.value ? "border-primary ring-2 ring-primary/20 scale-110" : "border-transparent"
                   )}
                   style={{ backgroundColor: color.value }}
                   title={color.name}
