@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { BoardObject, BoardObjectType } from '@/lib/types';
 import BoardCanvas from './BoardCanvas';
 import Toolbar from './Toolbar';
@@ -19,6 +20,10 @@ export default function SmartBoard() {
   
   const nextZIndex = useRef(1);
   const { toast } = useToast();
+
+  const selectedObject = useMemo(() => 
+    objects.find(obj => obj.id === selectedId) || null
+  , [objects, selectedId]);
 
   const addObject = useCallback((type: BoardObjectType, content: string, extra?: Partial<BoardObject>) => {
     const id = Math.random().toString(36).substring(7);
@@ -111,6 +116,8 @@ export default function SmartBoard() {
         onPenColorChange={setPenColor}
         penWidth={penWidth}
         onPenWidthChange={setPenWidth}
+        selectedObject={selectedObject}
+        onUpdateObject={updateObject}
       />
 
       <AIAssistantPanel 

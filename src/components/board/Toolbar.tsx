@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from 'react';
@@ -37,6 +38,8 @@ interface ToolbarProps {
   onPenColorChange: (color: string) => void;
   penWidth: number;
   onPenWidthChange: (width: number) => void;
+  selectedObject: BoardObject | null;
+  onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
 }
 
 const EMOJI_DATA = [
@@ -141,7 +144,9 @@ export default function Toolbar({
   penColor,
   onPenColorChange,
   penWidth,
-  onPenWidthChange
+  onPenWidthChange,
+  selectedObject,
+  onUpdateObject
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
@@ -154,6 +159,13 @@ export default function Toolbar({
       onAdd('image', imageUrl);
       setImageUrl('');
       setIsImageDialogOpen(false);
+    }
+  };
+
+  const handleColorSelect = (color: string) => {
+    onPenColorChange(color);
+    if (selectedObject && (selectedObject.type === 'text' || selectedObject.type === 'path')) {
+      onUpdateObject(selectedObject.id, { color });
     }
   };
 
@@ -173,6 +185,8 @@ export default function Toolbar({
   }, [emojiSearch]);
 
   const toolButtonClass = "w-14 h-14 flex flex-col items-center justify-center rounded-xl transition-all shadow-sm border border-border";
+  
+  const showSettingsToolbar = activeTool === 'pen' || (selectedObject && selectedObject.type === 'text');
 
   return (
     <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[10000] pointer-events-none">
@@ -307,32 +321,36 @@ export default function Toolbar({
         </button>
       </div>
 
-      {/* Separate Pen Settings Toolbar - More compact height */}
-      {activeTool === 'pen' && (
+      {/* Settings Toolbar - Appears for Pen OR when a Text object is selected */}
+      {showSettingsToolbar && (
         <div className="w-[160px] bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
           <div className="space-y-3">
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Thickness</p>
-              <Slider
-                value={[penWidth]}
-                min={1}
-                max={20}
-                step={1}
-                onValueChange={(v) => onPenWidthChange(v[0])}
-                className="w-full h-6"
-              />
-            </div>
+            {activeTool === 'pen' && (
+              <div>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Thickness</p>
+                <Slider
+                  value={[penWidth]}
+                  min={1}
+                  max={20}
+                  step={1}
+                  onValueChange={(v) => onPenWidthChange(v[0])}
+                  className="w-full h-6"
+                />
+              </div>
+            )}
             
             <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Color</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
+                {selectedObject?.type === 'text' ? 'Text Color' : 'Color'}
+              </p>
               <div className="flex flex-row gap-2 justify-between">
                 {BASIC_COLORS.map((color) => (
                   <button
                     key={color.value}
-                    onClick={() => onPenColorChange(color.value)}
+                    onClick={() => handleColorSelect(color.value)}
                     className={cn(
                       "w-6 h-6 rounded-full border border-border shadow-inner transition-transform hover:scale-110",
-                      penColor === color.value ? "ring-2 ring-primary ring-offset-1 scale-110" : ""
+                      (selectedObject?.color || penColor) === color.value ? "ring-2 ring-primary ring-offset-1 scale-110" : ""
                     )}
                     style={{ backgroundColor: color.value }}
                     title={color.name}
