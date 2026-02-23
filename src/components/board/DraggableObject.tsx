@@ -40,6 +40,27 @@ export default function DraggableObject({
   const nodeRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Auto-resize effect for text objects
+  useEffect(() => {
+    if (object.type === 'text' && textareaRef.current && !isResizing) {
+      const textarea = textareaRef.current;
+      
+      // We need to measure the content height. 
+      // We temporarily set height to 0 to get an accurate scrollHeight.
+      const currentStyleHeight = textarea.style.height;
+      textarea.style.height = '0px';
+      const scrollHeight = textarea.scrollHeight;
+      textarea.style.height = currentStyleHeight;
+
+      // Add a small buffer for the cursor/padding
+      const targetHeight = scrollHeight + 4;
+
+      if (Math.abs(targetHeight - object.height) > 2) {
+        onUpdate({ height: targetHeight });
+      }
+    }
+  }, [object.content, object.fontSize, object.width, object.type, isResizing, onUpdate, object.height]);
+
   const getDist = (p1: { x: number, y: number }, p2: { x: number, y: number }) => {
     return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
   };
