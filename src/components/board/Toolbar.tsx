@@ -454,7 +454,10 @@ export default function Toolbar({
                           Board Management
                         </h4>
                         <Button 
-                          onClick={onFreeze} 
+                          onClick={() => {
+                            onFreeze();
+                            setIsBgDialogOpen(false);
+                          }} 
                           variant="outline" 
                           className="w-full justify-start gap-2 h-12"
                         >

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
@@ -198,22 +199,23 @@ export default function SmartBoard() {
     if (!canvasRef.current) return;
     
     try {
-      // Temporarily hide selection handles by clearing selectedId
-      const currentSelected = selectedId;
+      // 1. Force deselect any selected object
       setSelectedId(null);
       
-      // Wait a frame for the UI to update
-      await new Promise(r => requestAnimationFrame(r));
+      // 2. Wait a sufficient time for the DOM to re-render without handles
+      await new Promise(r => setTimeout(r, 100));
 
+      // 3. Capture the canvas
       const dataUrl = await toPng(canvasRef.current, {
         backgroundColor: background.type === 'color' ? background.value : '#ffffff',
         cacheBust: true,
-        pixelRatio: 2, // Higher quality capture
+        pixelRatio: 2, 
       });
 
+      // 4. Record history and update state
       recordAction({ objects, background });
       setBackground({ type: 'image', value: dataUrl });
-      setObjects([]); // Clear objects as they are now part of background
+      setObjects([]); 
       setSelectedId(null);
       
       toast({
@@ -228,7 +230,7 @@ export default function SmartBoard() {
         description: "Could not capture the board content. Ensure all images are fully loaded.",
       });
     }
-  }, [objects, background, selectedId, recordAction, toast]);
+  }, [objects, background, recordAction, toast]);
 
   return (
     <div className="flex h-full w-full">
