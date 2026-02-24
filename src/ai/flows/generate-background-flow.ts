@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview Dynamic background generation for the smartboard.
