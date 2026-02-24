@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
-import { BoardObject, BoardObjectType } from '@/lib/types';
+import { BoardObject, BoardObjectType, BoardBackground } from '@/lib/types';
 import { 
   Type, 
   Image as ImageIcon, 
@@ -13,7 +13,11 @@ import {
   Upload,
   Link as LinkIcon,
   Cloud,
-  Eraser
+  Eraser,
+  Palette,
+  Sparkles,
+  Snowflake,
+  Loader2
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -40,6 +44,7 @@ import {
 } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { ToolType } from './SmartBoard';
+import { generateBackground } from '@/ai/flows/generate-background-flow';
 
 interface ToolbarProps {
   onAdd: (type: BoardObjectType, content: string) => void;
@@ -52,6 +57,8 @@ interface ToolbarProps {
   selectedObject: BoardObject | null;
   onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
   onClearPen: () => void;
+  onUpdateBackground: (background: BoardBackground) => void;
+  onFreeze: () => void;
 }
 
 const EMOJI_DATA = [
@@ -63,51 +70,16 @@ const EMOJI_DATA = [
       { char: '😆', keywords: 'laugh squint' }, { char: '😅', keywords: 'sweat smile' },
       { char: '😂', keywords: 'joy tears laugh' }, { char: '🤣', keywords: 'rofl floor' },
       { char: '😊', keywords: 'blush smile' }, { char: '😇', keywords: 'halo angel' },
-      { char: '🙂', keywords: 'slightly smile' }, { char: '🙃', keywords: 'upside down' },
-      { char: '😉', keywords: 'wink' }, { char: '😌', keywords: 'relieved' },
+      { char: '🙂', keywords: 'slightly smile' }, { char: '😉', keywords: 'wink' },
       { char: '😍', keywords: 'heart eyes love' }, { char: '🥰', keywords: 'hearts smiling' },
       { char: '😘', keywords: 'kiss heart' }, { char: '😋', keywords: 'yum delicious' },
       { char: '😛', keywords: 'tongue' }, { char: '😜', keywords: 'wink tongue' },
-      { char: '🤪', keywords: 'zany' }, { char: '🤨', keywords: 'raised eyebrow' },
       { char: '🧐', keywords: 'monocle' }, { char: '🤓', keywords: 'nerd glasses' },
       { char: '😎', keywords: 'cool sunglasses' }, { char: '🤩', keywords: 'star struck' },
-      { char: '🥳', keywords: 'party' }, { char: '😏', keywords: 'smirk' },
-      { char: '😒', keywords: 'unamused' }, { char: '😞', keywords: 'disappointed' },
-      { char: '😔', keywords: 'pensive' }, { char: '😟', keywords: 'worried' },
-      { char: '😕', keywords: 'confused' }, { char: '🙁', keywords: 'slightly frown' },
-      { char: '☹️', keywords: 'frown' }, { char: '😣', keywords: 'persevere' },
-      { char: '😖', keywords: 'confounded' }, { char: '😫', keywords: 'tired' },
-      { char: '😩', keywords: 'weary' }, { char: '🥺', keywords: 'pleading' },
-      { char: '😢', keywords: 'cry sad' }, { char: '😭', keywords: 'sob loud' },
-      { char: '😤', keywords: 'triumph steam' }, { char: '😠', keywords: 'angry' },
-      { char: '😡', keywords: 'pout red' }, { char: '🤬', keywords: 'symbols mouth' },
-      { char: '🤯', keywords: 'exploding head' }, { char: '😳', keywords: 'flushed' },
-      { char: '🥵', keywords: 'hot heat' }, { char: '🥶', keywords: 'cold ice' },
-      { char: '😱', keywords: 'fear scream' }, { char: '😨', keywords: 'fear' },
-      { char: '😰', keywords: 'anxious sweat' }, { char: '😥', keywords: 'sad sweat' },
-      { char: '😓', keywords: 'cold sweat' }, { char: '🤗', keywords: 'hugging' },
-      { char: '🤔', keywords: 'thinking' }, { char: '🤭', keywords: 'hand mouth' },
-      { char: '🤥', keywords: 'lying' }, { char: '😶', keywords: 'no mouth' },
-      { char: '😐', keywords: 'neutral' }, { char: '😑', keywords: 'expressionless' },
-      { char: '😬', keywords: 'grimace' }, { char: '🙄', keywords: 'eye roll' },
-      { char: '😯', keywords: 'hushed' }, { char: '😦', keywords: 'frown mouth' },
-      { char: '😧', keywords: 'anguished' }, { char: '😮', keywords: 'open mouth' },
-      { char: '😲', keywords: 'astonished' }, { char: '🥱', keywords: 'yawn' },
-      { char: '😴', keywords: 'sleep' }, { char: '🤤', keywords: 'drool' },
-      { char: '😪', keywords: 'sleepy' }, { char: '😵', keywords: 'dizzy' },
-      { char: '🤐', keywords: 'zipper' }, { char: '🥴', keywords: 'woozy' },
-      { char: '🤢', keywords: 'nauseated' }, { char: '🤮', keywords: 'vomit' },
-      { char: '🤧', keywords: 'sneeze' }, { char: '😷', keywords: 'mask' },
-      { char: '🤒', keywords: 'thermometer' }, { char: '🤕', keywords: 'bandage' },
-      { char: '🤑', keywords: 'money' }, { char: '🤠', keywords: 'cowboy' },
-      { char: '😈', keywords: 'smiling devil' }, { char: '👿', keywords: 'angry devil' },
-      { char: '👹', keywords: 'ogre' }, { char: '👺', keywords: 'goblin' },
-      { char: '🤡', keywords: 'clown' }, { char: '💩', keywords: 'poop' },
-      { char: 'ghost', keywords: 'ghost' }, { char: '💀', keywords: 'skull' },
-      { char: '👽', keywords: 'alien' }, { char: '👾', keywords: 'alien monster' },
-      { char: '🤖', keywords: 'robot' }, { char: '🎃', keywords: 'pumpkin jack' },
-      { char: '😺', keywords: 'cat smile' }, { char: '😸', keywords: 'cat grin' },
-      { char: '😻', keywords: 'cat heart' }
+      { char: '🥳', keywords: 'party' }, { char: '🤯', keywords: 'exploding head' },
+      { char: '🤔', keywords: 'thinking' }, { char: '😴', keywords: 'sleep' },
+      { char: '💩', keywords: 'poop' }, { char: '👻', keywords: 'ghost' },
+      { char: '🤖', keywords: 'robot' }
     ] 
   },
   {
@@ -115,92 +87,43 @@ const EMOJI_DATA = [
     items: [
       { char: '🐶', keywords: 'dog' }, { char: '🐱', keywords: 'cat' },
       { char: '🐭', keywords: 'mouse' }, { char: '🐹', keywords: 'hamster' },
-      { char: '🐰', keywords: 'rabbit' }, { char: '🦊', keywords: 'fox' },
-      { char: '🐻', keywords: 'bear' }, { char: '🐼', keywords: 'panda' },
-      { char: '🐨', keywords: 'koala' }, { char: '🐯', keywords: 'tiger' },
-      { char: '🦁', keywords: 'lion' }, { char: '🐮', keywords: 'cow' },
-      { char: '🐷', keywords: 'pig' }, { char: '🐸', keywords: 'frog' },
-      { char: '🐵', keywords: 'monkey' }, { char: '🐔', keywords: 'chicken' },
+      { char: '🐰', keywords: 'rabbit' }, { char: '🐻', keywords: 'bear' },
+      { char: '🐼', keywords: 'panda' }, { char: '🐨', keywords: 'koala' },
+      { char: '🐯', keywords: 'tiger' }, { char: '🦁', keywords: 'lion' },
+      { char: '🐮', keywords: 'cow' }, { char: '🐷', keywords: 'pig' },
+      { char: '🐸', keywords: 'frog' }, { char: '🐵', keywords: 'monkey' },
       { char: '🐧', keywords: 'penguin' }, { char: '🐦', keywords: 'bird' },
-      { char: '🐤', keywords: 'chick' }, { char: '🦆', keywords: 'duck' },
-      { char: '🦅', keywords: 'eagle' }, { char: '🦉', keywords: 'owl' },
-      { char: '🦇', keywords: 'bat' }, { char: '🐺', keywords: 'wolf' },
-      { char: '🐗', keywords: 'boar' }, { char: '🐴', keywords: 'horse' },
-      { char: '🦄', keywords: 'unicorn' }, { char: '🐝', keywords: 'bee insect' },
-      { char: '🐛', keywords: 'bug caterpillar' }, { char: '🦋', keywords: 'butterfly' },
-      { char: 'snail', keywords: 'snail' }, { char: '🐞', keywords: 'ladybug' },
-      { char: '🐜', keywords: 'ant' }, { char: '🦗', keywords: 'cricket' },
-      { char: '🕷', keywords: 'spider' }, { char: '🕸', keywords: 'web' },
-      { char: 'scorpion', keywords: 'scorpion' }, { char: '🦟', keywords: 'mosquito' },
       { char: '🐢', keywords: 'turtle' }, { char: '🐍', keywords: 'snake' },
-      { char: '🦎', keywords: 'lizard' }, { char: '🦖', keywords: 't-rex dino' },
-      { char: '🦕', keywords: 'sauropod dino' }, { char: '🐙', keywords: 'octopus' },
-      { char: '🦑', keywords: 'squid' }, { char: '🦐', keywords: 'shrimp' },
-      { char: 'lobster', keywords: 'lobster' }, { char: '🦀', keywords: 'crab' },
-      { char: '🐡', keywords: 'blowfish' }, { char: '🐠', keywords: 'tropical fish' },
-      { char: '🐟', keywords: 'fish' }, { char: '🐬', keywords: 'dolphin' },
-      { char: '🐳', keywords: 'whale' }, { char: '🐋', keywords: 'whale' },
-      { char: '🦈', keywords: 'shark' }, { char: '🐊', keywords: 'crocodile' },
-      { char: '🐅', keywords: 'tiger' }, { char: '🐆', keywords: 'leopard' },
-      { char: '🦓', keywords: 'zebra' }, { char: '🦍', keywords: 'gorilla' },
-      { char: '🐘', keywords: 'elephant' }, { char: '🦏', keywords: 'rhino' },
-      { char: '🐪', keywords: 'camel' }, { char: '🦒', keywords: 'giraffe' },
-      { char: '🦘', keywords: 'kangaroo' }, { char: '🐃', keywords: 'water buffalo' },
-      { char: '🐄', keywords: 'cow' }, { char: '🐎', keywords: 'horse' },
-      { char: '🐷', keywords: 'pig' }, { char: '🐏', keywords: 'ram' },
-      { char: '🐑', keywords: 'sheep' }, { char: '🐐', keywords: 'goat' },
-      { char: 'deer', keywords: 'deer' }, { char: '🐕', keywords: 'dog' },
-      { char: '🐩', keywords: 'poodle' }, { char: '🐈', keywords: 'cat' },
-      { char: '🐓', keywords: 'rooster' }, { char: '🦃', keywords: 'turkey' },
-      { char: '🕊', keywords: 'dove' }, { char: '🐇', keywords: 'rabbit' },
-      { char: '🐁', keywords: 'mouse' }, { char: '🐀', keywords: 'rat' },
-      { char: 'squirrel', keywords: 'squirrel' }, { char: '🦔', keywords: 'hedgehog' },
-      { char: '🐾', keywords: 'paw' }, { char: '🐉', keywords: 'dragon' },
-      { char: '🌵', keywords: 'cactus' }, { char: '🎄', keywords: 'christmas tree' },
-      { char: '🌲', keywords: 'evergreen' }, { char: '🌳', keywords: 'deciduous' },
+      { char: '🦖', keywords: 't-rex dino' }, { char: '🐋', keywords: 'whale' },
+      { char: '🐬', keywords: 'dolphin' }, { char: '🐟', keywords: 'fish' },
+      { char: '🐙', keywords: 'octopus' }, { char: '🦋', keywords: 'butterfly' },
+      { char: '🐝', keywords: 'bee' }, { char: '🐞', keywords: 'ladybug' },
+      { char: '🌵', keywords: 'cactus' }, { char: '🌲', keywords: 'evergreen' },
       { char: '🌴', keywords: 'palm' }, { char: '🌱', keywords: 'seedling' },
-      { char: '🌿', keywords: 'herb' }, { char: '☘️', keywords: 'shamrock' },
-      { char: '🍀', keywords: 'clover' }, { char: '🎍', keywords: 'bamboo' },
-      { char: '🍃', keywords: 'leaves' }, { char: '🍂', keywords: 'fallen leaf' },
-      { char: '🍁', keywords: 'maple' }, { char: '🍄', keywords: 'mushroom' },
-      { char: '🐚', keywords: 'shell' }, { char: '🌎', keywords: 'earth america' },
-      { char: '🌍', keywords: 'earth africa' }, { char: '🌏', keywords: 'earth asia' },
-      { char: '🌕', keywords: 'moon' }, { char: '🌑', keywords: 'new moon' },
-      { char: '🌙', keywords: 'crescent moon' }, { char: '☀️', keywords: 'sun' },
+      { char: '🍀', keywords: 'clover' }, { char: '🍁', keywords: 'maple' },
+      { char: '🍄', keywords: 'mushroom' }, { char: '🌍', keywords: 'earth' },
+      { char: '🌕', keywords: 'moon' }, { char: '☀️', keywords: 'sun' },
       { char: '⭐', keywords: 'star' }, { char: '☁️', keywords: 'cloud' },
-      { char: '⛅', keywords: 'cloud sun' }, { char: '⛈️', keywords: 'thunder' },
-      { char: '🌤️', keywords: 'sunny' }, { char: '❄️', keywords: 'snow' },
-      { char: '🔥', keywords: 'fire' }, { char: '💧', keywords: 'water drop' },
-      { char: '🌊', keywords: 'wave' }
+      { char: '🔥', keywords: 'fire' }, { char: '💧', keywords: 'water' }
     ]
   },
   { 
     category: 'Education & Office', 
     items: [
-      { char: '📚', keywords: 'books library education' }, { char: '📖', keywords: 'book open read' },
+      { char: '📚', keywords: 'books library' }, { char: '📖', keywords: 'book open' },
       { char: '📓', keywords: 'notebook' }, { char: '📒', keywords: 'ledger' },
-      { char: '📃', keywords: 'page curl' }, { char: '📜', keywords: 'scroll' },
-      { char: '📄', keywords: 'page' }, { char: '📝', keywords: 'memo write' },
-      { char: '📁', keywords: 'folder' }, { char: '📂', keywords: 'folder open' },
-      { char: '📅', keywords: 'calendar' }, { char: '📆', keywords: 'calendar tear' },
-      { char: '📈', keywords: 'chart up growth' }, { char: '📉', keywords: 'chart down' },
-      { char: '📊', keywords: 'bar chart data' }, { char: '📋', keywords: 'clipboard' },
-      { char: '📌', keywords: 'pushpin' }, { char: '📍', keywords: 'round pin map' },
-      { char: '📎', keywords: 'paperclip' }, { char: '📏', keywords: 'ruler measure' },
-      { char: '📐', keywords: 'triangle ruler geometry' }, { char: '✂️', keywords: 'scissors' },
-      { char: '🖊', keywords: 'pen' }, { char: '🖋', keywords: 'fountain pen' },
-      { char: '✒️', keywords: 'black nib' }, { char: '🖌', keywords: 'paintbrush art' },
-      { char: '🖍', keywords: 'crayon' }, { char: '🔍', keywords: 'magnifying glass search' },
-      { char: '🔬', keywords: 'microscope science' }, { char: '🔭', keywords: 'telescope space' },
-      { char: '📡', keywords: 'satellite antenna' }, { char: '💡', keywords: 'light bulb idea' },
-      { char: '🎓', keywords: 'graduation cap degree' }, { char: '🏫', keywords: 'school building' },
-      { char: '🏛', keywords: 'classical building museum' }, { char: '🧪', keywords: 'test tube chemistry science' },
-      { char: '🧬', keywords: 'dna biology' },
-      { char: '🧠', keywords: 'brain mind' }, { char: '💻', keywords: 'laptop computer' },
-      { char: '🖥', keywords: 'desktop' }, { char: '🖨', keywords: 'printer' },
-      { char: '⌨️', keywords: 'keyboard' }, { char: '🖱', keywords: 'computer mouse' },
-      { char: '🎒', keywords: 'backpack school' }, { char: '🎓', keywords: 'graduation cap' },
-      { char: '🏅', keywords: 'medal gold' }
+      { char: '📝', keywords: 'memo write' }, { char: '📅', keywords: 'calendar' },
+      { char: '📊', keywords: 'bar chart' }, { char: '📋', keywords: 'clipboard' },
+      { char: '📌', keywords: 'pushpin' }, { char: '📏', keywords: 'ruler' },
+      { char: '📐', keywords: 'triangle' }, { char: '✂️', keywords: 'scissors' },
+      { char: '🖊', keywords: 'pen' }, { char: '🖌', keywords: 'paintbrush' },
+      { char: '🔍', keywords: 'magnifying' }, { char: '🔬', keywords: 'microscope' },
+      { char: '🔭', keywords: 'telescope' }, { char: '💡', keywords: 'idea' },
+      { char: '🎓', keywords: 'graduation' }, { char: '🏫', keywords: 'school' },
+      { char: '🏛', keywords: 'museum' }, { char: '🧪', keywords: 'test tube' },
+      { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
+      { char: '💻', keywords: 'laptop' }, { char: '⌨️', keywords: 'keyboard' },
+      { char: '🖱', keywords: 'mouse' }, { char: '🎒', keywords: 'backpack' }
     ] 
   }
 ];
@@ -211,6 +134,18 @@ const BASIC_COLORS = [
   { name: 'Red', value: '#dc2626' },
   { name: 'Green', value: '#16a34a' },
   { name: 'Yellow', value: '#facc15' },
+  { name: 'Purple', value: '#9333ea' },
+  { name: 'Orange', value: '#f97316' },
+  { name: 'Pink', value: '#db2777' },
+];
+
+const BG_COLORS = [
+  { name: 'White', value: '#ffffff' },
+  { name: 'Cream', value: '#fffbeb' },
+  { name: 'Mint', value: '#f0fdf4' },
+  { name: 'Sky', value: '#f0f9ff' },
+  { name: 'Lavender', value: '#faf5ff' },
+  { name: 'Slate', value: '#f8fafc' },
 ];
 
 export default function Toolbar({ 
@@ -223,13 +158,20 @@ export default function Toolbar({
   onPenWidthChange,
   selectedObject,
   onUpdateObject,
-  onClearPen
+  onClearPen,
+  onUpdateBackground,
+  onFreeze
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
+  const [bgImageUrl, setBgImageUrl] = useState('');
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [isEmojiDialogOpen, setIsEmojiDialogOpen] = useState(false);
+  const [isBgDialogOpen, setIsBgDialogOpen] = useState(false);
   const [emojiSearch, setEmojiSearch] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bgFileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,15 +182,43 @@ export default function Toolbar({
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBgImageSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (bgImageUrl) {
+      onUpdateBackground({ type: 'image', value: bgImageUrl });
+      setBgImageUrl('');
+      setIsBgDialogOpen(false);
+    }
+  };
+
+  const handleAiBgGenerate = async () => {
+    if (!aiPrompt) return;
+    setIsAiGenerating(true);
+    try {
+      const url = await generateBackground({ prompt: aiPrompt });
+      onUpdateBackground({ type: 'image', value: url });
+      setIsBgDialogOpen(false);
+      setAiPrompt('');
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAiGenerating(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, target: 'board' | 'bg') => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
         const dataUrl = event.target?.result as string;
-        onAdd('image', dataUrl);
-        setIsImageDialogOpen(false);
-        if (fileInputRef.current) fileInputRef.current.value = '';
+        if (target === 'board') {
+          onAdd('image', dataUrl);
+          setIsImageDialogOpen(false);
+        } else {
+          onUpdateBackground({ type: 'image', value: dataUrl });
+          setIsBgDialogOpen(false);
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -266,9 +236,7 @@ export default function Toolbar({
     if (!searchLower) return EMOJI_DATA;
     
     return EMOJI_DATA.map(category => {
-      const categoryMatch = category.category.toLowerCase().includes(searchLower);
       const filteredItems = category.items.filter(item => 
-        categoryMatch || 
         item.char.includes(searchLower) || 
         item.keywords.toLowerCase().includes(searchLower)
       );
@@ -314,7 +282,7 @@ export default function Toolbar({
                 <span className="text-[10px] font-bold uppercase">Pen</span>
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Pen Layer (Front)</TooltipContent>
+            <TooltipContent side="right">Whiteboard Pen Layer</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -333,7 +301,7 @@ export default function Toolbar({
                 <span className="text-[10px] font-bold uppercase">Text</span>
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Text Layer Mode</TooltipContent>
+            <TooltipContent side="right">Text Layer</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -344,7 +312,6 @@ export default function Toolbar({
               }}>
                 <DialogTrigger asChild>
                   <button
-                    onClick={() => onToolChange('emoji')}
                     className={cn(
                       toolButtonClass, 
                       activeTool === 'emoji' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
@@ -403,7 +370,7 @@ export default function Toolbar({
                 </DialogContent>
               </Dialog>
             </TooltipTrigger>
-            <TooltipContent side="right">Emoji Layer Mode</TooltipContent>
+            <TooltipContent side="right">Emoji Layer</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -414,7 +381,6 @@ export default function Toolbar({
               }}>
                 <DialogTrigger asChild>
                   <button
-                    onClick={() => onToolChange('image')}
                     className={cn(
                       toolButtonClass, 
                       activeTool === 'image' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
@@ -429,10 +395,9 @@ export default function Toolbar({
                     <DialogTitle>Insert Image</DialogTitle>
                   </DialogHeader>
                   <Tabs defaultValue="url" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
+                    <TabsList className="grid w-full grid-cols-2">
                       <TabsTrigger value="url"><LinkIcon className="w-4 h-4 mr-1" /> URL</TabsTrigger>
                       <TabsTrigger value="file"><Upload className="w-4 h-4 mr-1" /> File</TabsTrigger>
-                      <TabsTrigger value="drive"><Cloud className="w-4 h-4 mr-1" /> Drive</TabsTrigger>
                     </TabsList>
                     
                     <TabsContent value="url" className="mt-4">
@@ -442,29 +407,164 @@ export default function Toolbar({
                           value={imageUrl}
                           onChange={(e) => setImageUrl(e.target.value)}
                         />
-                        <Button type="submit" className="w-full" disabled={!imageUrl}>Add from URL</Button>
+                        <Button type="submit" className="w-full" disabled={!imageUrl}>Add to Board</Button>
                       </form>
                     </TabsContent>
 
                     <TabsContent value="file" className="mt-4">
                       <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl">
                         <Upload className="w-10 h-10 text-muted-foreground" />
-                        <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                        <Button onClick={() => fileInputRef.current?.click()} className="w-full">Browse Files</Button>
-                      </div>
-                    </TabsContent>
-
-                    <TabsContent value="drive" className="mt-4">
-                      <div className="p-8 text-center opacity-50">
-                        <Cloud className="w-10 h-10 mx-auto mb-2" />
-                        <p className="text-sm">Google Drive integration coming soon.</p>
+                        <input type="file" ref={fileInputRef} onChange={(e) => handleFileChange(e, 'board')} accept="image/*" className="hidden" />
+                        <Button onClick={() => fileInputRef.current?.click()} className="w-full">Browse Device</Button>
                       </div>
                     </TabsContent>
                   </Tabs>
                 </DialogContent>
               </Dialog>
             </TooltipTrigger>
-            <TooltipContent side="right">Image Layer Mode (Back)</TooltipContent>
+            <TooltipContent side="right">Image Layer</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Dialog open={isBgDialogOpen} onOpenChange={(open) => {
+                setIsBgDialogOpen(open);
+                if (open) onToolChange('background');
+              }}>
+                <DialogTrigger asChild>
+                  <button
+                    className={cn(
+                      toolButtonClass, 
+                      activeTool === 'background' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                    )}
+                  >
+                    <Palette className="w-6 h-6 mb-0.5" />
+                    <span className="text-[10px] font-bold uppercase">Background</span>
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md z-[20000]">
+                  <DialogHeader>
+                    <DialogTitle>Board Background</DialogTitle>
+                  </DialogHeader>
+                  <ScrollArea className="max-h-[80vh]">
+                    <div className="p-1 space-y-6">
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold flex items-center gap-2">
+                          <Snowflake className="w-4 h-4 text-primary" />
+                          Board Management
+                        </h4>
+                        <Button 
+                          onClick={onFreeze} 
+                          variant="outline" 
+                          className="w-full justify-start gap-2 h-12"
+                        >
+                          <Snowflake className="w-5 h-5" />
+                          <div>
+                            <p className="font-bold text-left">Freeze Current Content</p>
+                            <p className="text-[10px] text-muted-foreground">Bake all objects into background & clear</p>
+                          </div>
+                        </Button>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold flex items-center gap-2">
+                          <Sparkles className="w-4 h-4 text-primary" />
+                          AI Generation
+                        </h4>
+                        <div className="flex gap-2">
+                          <Input 
+                            placeholder="A chemistry lab, space, forest..." 
+                            value={aiPrompt}
+                            onChange={(e) => setAiPrompt(e.target.value)}
+                            disabled={isAiGenerating}
+                          />
+                          <Button 
+                            onClick={handleAiBgGenerate} 
+                            disabled={isAiGenerating || !aiPrompt}
+                            size="icon"
+                          >
+                            {isAiGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold flex items-center gap-2">
+                          <Palette className="w-4 h-4 text-primary" />
+                          Solid Colors
+                        </h4>
+                        <div className="grid grid-cols-6 gap-2">
+                          {BG_COLORS.map((color) => (
+                            <button
+                              key={color.value}
+                              onClick={() => {
+                                onUpdateBackground({ type: 'color', value: color.value });
+                                setIsBgDialogOpen(false);
+                              }}
+                              className="w-10 h-10 rounded-lg border border-border shadow-sm hover:scale-105 transition-transform"
+                              style={{ backgroundColor: color.value }}
+                              title={color.name}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4 text-primary" />
+                          Custom Image
+                        </h4>
+                        <Tabs defaultValue="url" className="w-full">
+                          <TabsList className="grid w-full grid-cols-2 h-8">
+                            <TabsTrigger value="url" className="text-xs">URL</TabsTrigger>
+                            <TabsTrigger value="file" className="text-xs">File</TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="url" className="mt-2">
+                            <form onSubmit={handleBgImageSubmit} className="flex gap-2">
+                              <Input 
+                                placeholder="https://..." 
+                                value={bgImageUrl}
+                                onChange={(e) => setBgImageUrl(e.target.value)}
+                                className="h-9 text-xs"
+                              />
+                              <Button type="submit" size="sm" disabled={!bgImageUrl}>Set</Button>
+                            </form>
+                          </TabsContent>
+                          <TabsContent value="file" className="mt-2">
+                            <input 
+                              type="file" 
+                              ref={bgFileInputRef} 
+                              onChange={(e) => handleFileChange(e, 'bg')} 
+                              accept="image/*" 
+                              className="hidden" 
+                            />
+                            <Button 
+                              onClick={() => bgFileInputRef.current?.click()} 
+                              variant="outline" 
+                              className="w-full h-9 text-xs"
+                            >
+                              Upload Image
+                            </Button>
+                          </TabsContent>
+                        </Tabs>
+                      </div>
+
+                      <Button 
+                        variant="ghost" 
+                        className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => {
+                          onUpdateBackground({ type: 'none', value: '' });
+                          setIsBgDialogOpen(false);
+                        }}
+                      >
+                        Reset Background
+                      </Button>
+                    </div>
+                  </ScrollArea>
+                </DialogContent>
+              </Dialog>
+            </TooltipTrigger>
+            <TooltipContent side="right">Background Management</TooltipContent>
           </Tooltip>
         </div>
 
@@ -501,13 +601,13 @@ export default function Toolbar({
                 <p className="text-[10px] font-bold text-muted-foreground uppercase">
                   {selectedObject?.type === 'text' ? 'Text Color' : 'Color'}
                 </p>
-                <div className="flex flex-row gap-1 justify-between">
+                <div className="grid grid-cols-4 gap-1">
                   {BASIC_COLORS.map((color) => (
                     <button
                       key={color.value}
                       onClick={() => handleColorSelect(color.value)}
                       className={cn(
-                        "w-5 h-5 rounded-full border border-border shadow-inner transition-all hover:scale-110",
+                        "w-6 h-6 rounded-full border border-border shadow-inner transition-all hover:scale-110",
                         ((selectedObject?.type === 'text' ? selectedObject.color : penColor) === color.value) ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
                       )}
                       style={{ backgroundColor: color.value }}

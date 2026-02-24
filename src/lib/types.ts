@@ -1,3 +1,4 @@
+
 export type BoardObjectType = 'text' | 'image' | 'emoji' | 'path';
 
 export interface Stroke {
@@ -19,4 +20,14 @@ export interface BoardObject {
   color?: string;
   zIndex: number;
   strokeWidth?: number;
+}
+
+export interface BoardBackground {
+  type: 'color' | 'image' | 'none';
+  value: string;
+}
+
+export interface BoardState {
+  objects: BoardObject[];
+  background: BoardBackground;
 }

@@ -1,13 +1,14 @@
 
 "use client";
 
-import React, { useState, useRef } from 'react';
-import { BoardObject } from '@/lib/types';
+import React, { useState, useRef, forwardRef, useImperativeHandle } from 'react';
+import { BoardObject, BoardBackground } from '@/lib/types';
 import DraggableObject from './DraggableObject';
 import { ToolType } from './SmartBoard';
 
 interface BoardCanvasProps {
   objects: BoardObject[];
+  background: BoardBackground;
   selectedId: string | null;
   activeTool: ToolType;
   penColor: string;
@@ -19,8 +20,9 @@ interface BoardCanvasProps {
   onAddStroke: (pathData: string) => void;
 }
 
-export default function BoardCanvas({
+const BoardCanvas = forwardRef<HTMLDivElement, BoardCanvasProps>(({
   objects,
+  background,
   selectedId,
   activeTool,
   penColor,
@@ -30,11 +32,13 @@ export default function BoardCanvas({
   onCommit,
   onRemove,
   onAddStroke,
-}: BoardCanvasProps) {
+}, ref) => {
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentPath, setCurrentPath] = useState<string>('');
   const points = useRef<{ x: number; y: number }[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useImperativeHandle(ref, () => containerRef.current!);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (activeTool === 'pen') {
@@ -86,15 +90,23 @@ export default function BoardCanvas({
     return 'pointer';
   };
 
+  const backgroundStyle: React.CSSProperties = {
+    cursor: getCursor(),
+    backgroundColor: background.type === 'color' ? background.value : undefined,
+    backgroundImage: background.type === 'image' ? `url(${background.value})` : undefined,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+  };
+
   return (
     <div 
       ref={containerRef}
-      className="flex-1 h-full relative canvas-container bg-background overflow-hidden touch-none"
+      className="flex-1 h-full relative canvas-container overflow-hidden touch-none"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      style={{ cursor: getCursor() }}
+      style={backgroundStyle}
     >
       {/* Background Drawing Layer (Active Path) */}
       {isDrawing && (
@@ -123,7 +135,7 @@ export default function BoardCanvas({
         />
       ))}
 
-      {objects.length === 0 && !isDrawing && (
+      {objects.length === 0 && !isDrawing && background.type === 'none' && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center p-8 bg-white/50 backdrop-blur-sm rounded-2xl shadow-sm border border-border max-w-md">
             <h2 className="text-3xl font-headline font-bold text-primary mb-2">Welcome to SmartBoard Studio</h2>
@@ -133,4 +145,8 @@ export default function BoardCanvas({
       )}
     </div>
   );
-}
+});
+
+BoardCanvas.displayName = 'BoardCanvas';
+
+export default BoardCanvas;

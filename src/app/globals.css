@@ -1,10 +1,11 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 206 25% 95%;
+    --background: 210 20% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
@@ -62,6 +63,7 @@
 .canvas-container {
   background-image: radial-gradient(hsl(var(--muted-foreground) / 0.1) 1px, transparent 1px);
   background-size: 30px 30px;
+  transition: background-color 0.3s ease;
 }
 
 .object-handle {

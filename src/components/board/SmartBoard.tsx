@@ -2,13 +2,14 @@
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
-import { BoardObject, BoardObjectType } from '@/lib/types';
+import { BoardObject, BoardObjectType, BoardBackground, BoardState } from '@/lib/types';
 import BoardCanvas from './BoardCanvas';
 import Toolbar from './Toolbar';
 import HistoryToolbar from './HistoryToolbar';
 import { useToast } from '@/hooks/use-toast';
+import { toPng } from 'html-to-image';
 
-export type ToolType = 'select' | 'pen' | 'text' | 'emoji' | 'image';
+export type ToolType = 'select' | 'pen' | 'text' | 'emoji' | 'image' | 'background';
 
 const LAYER_Z_INDEX_BASE: Record<BoardObjectType, number> = {
   image: 1000, // Layer 1: Back
@@ -21,13 +22,15 @@ const PEN_LAYER_ID = 'pen-layer';
 
 export default function SmartBoard() {
   const [objects, setObjects] = useState<BoardObject[]>([]);
-  const [past, setPast] = useState<BoardObject[][]>([]);
-  const [future, setFuture] = useState<BoardObject[][]>([]);
+  const [background, setBackground] = useState<BoardBackground>({ type: 'none', value: '' });
+  const [past, setPast] = useState<BoardState[]>([]);
+  const [future, setFuture] = useState<BoardState[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<ToolType>('select');
   const [penColor, setPenColor] = useState('#000000');
   const [penWidth, setPenWidth] = useState(4);
   
+  const canvasRef = useRef<HTMLDivElement>(null);
   const nextZIndices = useRef<Record<BoardObjectType, number>>({
     image: 1,
     emoji: 1,
@@ -41,8 +44,8 @@ export default function SmartBoard() {
     objects.find(obj => obj.id === selectedId) || null
   , [objects, selectedId]);
 
-  const recordAction = useCallback((currentObjects: BoardObject[]) => {
-    setPast(prev => [...prev.slice(-49), currentObjects]);
+  const recordAction = useCallback((currentState: BoardState) => {
+    setPast(prev => [...prev.slice(-49), currentState]);
     setFuture([]);
   }, []);
 
@@ -51,25 +54,27 @@ export default function SmartBoard() {
     const previous = past[past.length - 1];
     const newPast = past.slice(0, past.length - 1);
     
-    setFuture(prev => [objects, ...prev]);
+    setFuture(prev => [{ objects, background }, ...prev]);
     setPast(newPast);
-    setObjects(previous);
+    setObjects(previous.objects);
+    setBackground(previous.background);
     setSelectedId(null);
-  }, [past, objects]);
+  }, [past, objects, background]);
 
   const redo = useCallback(() => {
     if (future.length === 0) return;
     const next = future[0];
     const newFuture = future.slice(1);
     
-    setPast(prev => [...prev, objects]);
+    setPast(prev => [...prev, { objects, background }]);
     setFuture(newFuture);
-    setObjects(next);
+    setObjects(next.objects);
+    setBackground(next.background);
     setSelectedId(null);
-  }, [future, objects]);
+  }, [future, objects, background]);
 
   const addObject = useCallback((type: BoardObjectType, content: string, extra?: Partial<BoardObject>) => {
-    recordAction(objects);
+    recordAction({ objects, background });
     
     const id = Math.random().toString(36).substring(7);
     
@@ -112,7 +117,7 @@ export default function SmartBoard() {
     if (type !== 'path') {
       setActiveTool(type as ToolType);
     }
-  }, [penColor, penWidth, objects, recordAction]);
+  }, [penColor, penWidth, objects, background, recordAction]);
 
   const updateObject = useCallback((id: string, updates: Partial<BoardObject>) => {
     setObjects((prev) =>
@@ -121,14 +126,14 @@ export default function SmartBoard() {
   }, []);
 
   const commitUpdate = useCallback(() => {
-    recordAction(objects);
-  }, [objects, recordAction]);
+    recordAction({ objects, background });
+  }, [objects, background, recordAction]);
 
   const removeObject = useCallback((id: string) => {
-    recordAction(objects);
+    recordAction({ objects, background });
     setObjects((prev) => prev.filter((obj) => obj.id !== id));
     if (selectedId === id) setSelectedId(null);
-  }, [selectedId, objects, recordAction]);
+  }, [selectedId, objects, background, recordAction]);
 
   const bringToFront = useCallback((id: string) => {
     setObjects((prev) => {
@@ -141,7 +146,7 @@ export default function SmartBoard() {
   }, []);
 
   const onAddStroke = useCallback((pathData: string) => {
-    recordAction(objects);
+    recordAction({ objects, background });
     
     setObjects(prev => {
       const existingIndex = prev.findIndex(o => o.id === PEN_LAYER_ID);
@@ -178,17 +183,61 @@ export default function SmartBoard() {
         return [...prev, newLayer];
       }
     });
-  }, [objects, penColor, penWidth, recordAction]);
+  }, [objects, background, penColor, penWidth, recordAction]);
 
   const clearPenLayer = useCallback(() => {
-    recordAction(objects);
+    recordAction({ objects, background });
     setObjects(prev => prev.filter(o => o.id !== PEN_LAYER_ID));
-  }, [objects, recordAction]);
+  }, [objects, background, recordAction]);
+
+  const handleUpdateBackground = useCallback((newBackground: BoardBackground) => {
+    recordAction({ objects, background });
+    setBackground(newBackground);
+  }, [objects, background, recordAction]);
+
+  const freezeContent = useCallback(async () => {
+    if (!canvasRef.current) return;
+    
+    try {
+      // Hide handles and selections before capture
+      const dataUrl = await toPng(canvasRef.current, {
+        backgroundColor: background.type === 'color' ? background.value : '#ffffff',
+        filter: (node) => {
+          // Filter out selection handles and toolbar overlays if they are children
+          if (node instanceof HTMLElement) {
+            return !node.classList.contains('object-handle') && 
+                   !node.classList.contains('rotation-handle') &&
+                   !node.classList.contains('absolute') || node.classList.contains('canvas-container');
+          }
+          return true;
+        }
+      });
+
+      recordAction({ objects, background });
+      setBackground({ type: 'image', value: dataUrl });
+      setObjects([]); // Clear objects as they are now part of background
+      setSelectedId(null);
+      
+      toast({
+        title: "Content Frozen",
+        description: "Your current work has been baked into the background.",
+      });
+    } catch (error) {
+      console.error('Freeze error:', error);
+      toast({
+        variant: "destructive",
+        title: "Freeze Failed",
+        description: "Could not capture the board content.",
+      });
+    }
+  }, [objects, background, recordAction, toast]);
 
   return (
     <div className="flex h-full w-full">
       <BoardCanvas
+        ref={canvasRef}
         objects={objects}
+        background={background}
         selectedId={selectedId}
         activeTool={activeTool}
         penColor={penColor}
@@ -234,6 +283,8 @@ export default function SmartBoard() {
         selectedObject={selectedObject}
         onUpdateObject={updateObject}
         onClearPen={clearPenLayer}
+        onUpdateBackground={handleUpdateBackground}
+        onFreeze={freezeContent}
       />
 
       <HistoryToolbar 
