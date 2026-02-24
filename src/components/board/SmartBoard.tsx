@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
@@ -12,10 +11,10 @@ import { toPng } from 'html-to-image';
 export type ToolType = 'select' | 'pen' | 'text' | 'emoji' | 'image' | 'background';
 
 const LAYER_Z_INDEX_BASE: Record<BoardObjectType, number> = {
-  image: 1000, // Layer 1: Back
-  emoji: 2000, // Layer 2: Mid-Back
-  text: 3000,  // Layer 3: Mid-Front
-  path: 4000,  // Layer 4: Front
+  image: 1000,
+  emoji: 2000,
+  text: 3000,
+  path: 4000,
 };
 
 const PEN_LAYER_ID = 'pen-layer';
@@ -184,7 +183,7 @@ export default function SmartBoard() {
         return [...prev, newLayer];
       }
     });
-  }, [objects, background, penColor, penWidth, recordAction]);
+  }, [penColor, penWidth, recordAction, objects, background]);
 
   const clearPenLayer = useCallback(() => {
     recordAction({ objects, background });
@@ -200,37 +199,37 @@ export default function SmartBoard() {
     if (!canvasRef.current) return;
     
     try {
-      // 1. Force deselect any selected object and set freezing state
+      // 1. Immediately deselect and trigger freezing UI state
       setSelectedId(null);
       setIsFreezing(true);
       
-      // 2. Wait for the UI to clear and browser to paint
-      await new Promise(r => setTimeout(r, 150));
+      // 2. Wait for UI to hide handles and ensure browser has painted clean state
+      await new Promise(r => setTimeout(r, 250));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-      // 3. Capture the canvas
+      // 3. Capture the board content
       const dataUrl = await toPng(canvasRef.current, {
         backgroundColor: background.type === 'color' ? background.value : '#ffffff',
         cacheBust: true,
         pixelRatio: 2, 
       });
 
-      // 4. Record history and update state
+      // 4. Record history and apply state
       recordAction({ objects, background });
       setBackground({ type: 'image', value: dataUrl });
       setObjects([]); 
       setSelectedId(null);
       
       toast({
-        title: "Content Frozen",
-        description: "Your current work has been baked into the background.",
+        title: "Board Frozen",
+        description: "Your current annotations are now part of the background.",
       });
     } catch (error) {
       console.error('Freeze error:', error);
       toast({
         variant: "destructive",
         title: "Freeze Failed",
-        description: "Could not capture the board content.",
+        description: "Could not capture the current board state.",
       });
     } finally {
       setIsFreezing(false);
