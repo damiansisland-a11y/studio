@@ -109,8 +109,7 @@ const EMOJI_DATA = [
       { char: '🎓', keywords: 'graduation' }, { char: '🏫', keywords: 'school' },
       { char: '🏛', keywords: 'museum' }, { char: '🧪', keywords: 'test tube' },
       { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
-      { char: '💻', keywords: 'laptop' }, { char: '⌨️', keyboard: 'keyboard' },
-      { char: '鼠标', keywords: 'mouse' }, { char: '🎒', keywords: 'backpack' }
+      { char: '💻', keywords: 'laptop' }, { char: '🎒', keywords: 'backpack' }
     ] 
   }
 ];
@@ -146,9 +145,9 @@ interface ToolbarProps {
   selectedObject: BoardObject | null;
   onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
   onClearPen: () => void;
-  onClearBoard: () => void;
   onUpdateBackground: (newBackground: BoardBackground) => void;
   onFreeze: () => void;
+  onClearBoard: () => void;
 }
 
 export default function Toolbar({ 
@@ -162,9 +161,9 @@ export default function Toolbar({
   selectedObject,
   onUpdateObject,
   onClearPen,
-  onClearBoard,
   onUpdateBackground,
-  onFreeze
+  onFreeze,
+  onClearBoard
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
@@ -202,15 +201,13 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
-      const cleanTags = query.trim()
-        .toLowerCase()
-        .replace(/\b(a|an|the|of|in|on|with|some|showing|photo|of)\b/g, '')
-        .trim()
-        .replace(/\s+/g, ',');
-        
+      // Improved logic: replace spaces with commas and append "/all" to force all tags to match.
+      // This ensures "blue hats" returns items with both tags, not just one.
+      const tags = query.trim().toLowerCase().replace(/\s+/g, ',');
+      
       const results = Array.from({ length: 15 }, (_, i) => {
-        const uniqueId = Math.floor(Math.random() * 10000000) + i;
-        return `https://loremflickr.com/800/600/${cleanTags}?lock=${uniqueId}`;
+        const seed = Math.floor(Math.random() * 1000000) + i;
+        return `https://loremflickr.com/800/600/${tags}/all?lock=${seed}`;
       });
       
       if (target === 'board') setImageSearchResults(results);
@@ -539,10 +536,10 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="w-full relative overflow-hidden">
+              <div className="w-full relative">
                 {imageSearchResults.length > 0 ? (
-                  <ScrollArea className="w-full border rounded-2xl bg-muted/5 h-[320px]">
-                    <div className="flex p-4 gap-4" style={{ width: 'max-content', minWidth: '100%' }}>
+                  <div className="w-full overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border">
+                    <div className="flex p-4 gap-4 w-max">
                       {imageSearchResults.map((url, i) => (
                         <div key={i} className="w-[320px] h-[240px] shrink-0">
                           <button 
@@ -567,8 +564,7 @@ export default function Toolbar({
                         </div>
                       ))}
                     </div>
-                    <ScrollBar orientation="horizontal" />
-                  </ScrollArea>
+                  </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-[320px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                     {isSearchingImage ? (
@@ -679,10 +675,10 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="w-full relative overflow-hidden">
+                <div className="w-full relative">
                   {bgSearchResults.length > 0 ? (
-                    <ScrollArea className="w-full border rounded-2xl bg-muted/5 h-[260px]">
-                      <div className="flex p-4 gap-4" style={{ width: 'max-content', minWidth: '100%' }}>
+                    <div className="w-full overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border">
+                      <div className="flex p-4 gap-4 w-max">
                         {bgSearchResults.map((url, i) => (
                           <div key={i} className="w-[240px] h-[180px] shrink-0">
                             <button 
@@ -707,8 +703,7 @@ export default function Toolbar({
                           </div>
                         ))}
                       </div>
-                      <ScrollBar orientation="horizontal" />
-                    </ScrollArea>
+                    </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center h-[260px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                       <Search className="w-12 h-12 mb-3 opacity-10" />
