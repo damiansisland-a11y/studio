@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -214,7 +213,7 @@ export default function Toolbar({
     try {
       const tags = query.trim().replace(/\s+/g, ',');
       const results = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(seed => 
-        `https://loremflickr.com/800/600/${tags}?lock=${seed + Math.floor(Math.random() * 500)}`
+        `https://loremflickr.com/800/600/${tags}?lock=${seed + Math.floor(Math.random() * 1000)}`
       );
       
       if (target === 'board') setImageSearchResults(results);
@@ -355,357 +354,57 @@ export default function Toolbar({
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <Dialog open={isEmojiDialogOpen} onOpenChange={(open) => {
-                setIsEmojiDialogOpen(open);
-                if (open) onToolChange('emoji');
-              }}>
-                <DialogTrigger asChild>
-                  <button
-                    className={cn(
-                      toolButtonClass, 
-                      activeTool === 'emoji' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
-                    )}
-                  >
-                    <Smile className="w-6 h-6 mb-0.5" />
-                    <span className="text-[10px] font-bold uppercase">Emoji</span>
-                  </button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-xl p-0 overflow-hidden z-[20000]">
-                  <div className="p-4 border-b bg-muted/30">
-                    <DialogHeader className="mb-4">
-                      <DialogTitle className="flex items-center gap-2">
-                        <Smile className="w-5 h-5 text-primary" />
-                        Emoji Library
-                      </DialogTitle>
-                    </DialogHeader>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        placeholder="Search hundreds of emojis..." 
-                        className="pl-10 h-11"
-                        value={emojiSearch}
-                        onChange={(e) => setEmojiSearch(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <ScrollArea className="h-[450px]">
-                    <div className="p-4 space-y-8">
-                      {filteredEmojiCategories.map((category) => (
-                        <div key={category.category}>
-                          <h4 className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
-                            <span className="w-8 h-px bg-border"></span>
-                            {category.category}
-                          </h4>
-                          <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
-                            {category.items.map((item) => (
-                              <button
-                                key={item.char}
-                                onClick={() => {
-                                  onAdd('emoji', item.char);
-                                  setIsEmojiDialogOpen(false);
-                                  setEmojiSearch('');
-                                }}
-                                className="text-3xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 hover:scale-110 active:scale-95 transition-all rounded-xl"
-                                title={item.keywords}
-                              >
-                                {item.char}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </DialogContent>
-              </Dialog>
+              <button
+                onClick={() => {
+                  setIsEmojiDialogOpen(true);
+                  onToolChange('emoji');
+                }}
+                className={cn(
+                  toolButtonClass, 
+                  activeTool === 'emoji' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                )}
+              >
+                <Smile className="w-6 h-6 mb-0.5" />
+                <span className="text-[10px] font-bold uppercase">Emoji</span>
+              </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Emoji Layer</TooltipContent>
+            <TooltipContent side="right">Emoji Library</TooltipContent>
           </Tooltip>
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <Dialog open={isImageDialogOpen} onOpenChange={(open) => {
-                setIsImageDialogOpen(open);
-                if (open) onToolChange('image');
-              }}>
-                <DialogTrigger asChild>
-                  <button
-                    className={cn(
-                      toolButtonClass, 
-                      activeTool === 'image' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
-                    )}
-                  >
-                    <ImageIcon className="w-6 h-6 mb-0.5" />
-                    <span className="text-[10px] font-bold uppercase">Image</span>
-                  </button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-2xl z-[20000]">
-                  <DialogHeader>
-                    <DialogTitle>Insert Image</DialogTitle>
-                  </DialogHeader>
-                  <Tabs defaultValue="search" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
-                      <TabsTrigger value="search"><Search className="w-4 h-4 mr-1" /> Search</TabsTrigger>
-                      <TabsTrigger value="url"><LinkIcon className="w-4 h-4 mr-1" /> URL</TabsTrigger>
-                      <TabsTrigger value="file"><Upload className="w-4 h-4 mr-1" /> File</TabsTrigger>
-                    </TabsList>
-                    
-                    <TabsContent value="search" className="mt-4 space-y-4">
-                      <div className="flex gap-2">
-                        <Input 
-                          placeholder="Search for images (e.g., shoe, tree)..." 
-                          value={imageSearchQuery}
-                          onChange={(e) => setImageSearchQuery(e.target.value)}
-                          onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
-                        />
-                        <Button onClick={() => handleSearchImages('board')} disabled={isSearchingImage}>
-                          {isSearchingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                        </Button>
-                      </div>
-                      
-                      {imageSearchResults.length > 0 ? (
-                        <ScrollArea className="w-full whitespace-nowrap" orientation="horizontal">
-                          <div className="flex gap-3 p-1">
-                            {imageSearchResults.map((url, i) => (
-                              <button 
-                                key={i}
-                                onClick={() => {
-                                  onAdd('image', url);
-                                  setIsImageDialogOpen(false);
-                                  setImageSearchResults([]);
-                                  setImageSearchQuery('');
-                                }}
-                                className="relative flex-none w-48 aspect-video rounded-lg overflow-hidden border-2 hover:border-primary transition-all group"
-                              >
-                                <img src={url} alt="Search result" className="w-full h-full object-cover" />
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                  <Check className="text-white w-8 h-8" />
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                          <ScrollBar orientation="horizontal" />
-                        </ScrollArea>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center h-40 text-muted-foreground border rounded-lg bg-muted/10">
-                          <Search className="w-10 h-10 mb-2 opacity-20" />
-                          <p className="text-sm">Enter a keyword to find images</p>
-                        </div>
-                      )}
-                    </TabsContent>
-
-                    <TabsContent value="url" className="mt-4">
-                      <form onSubmit={handleImageSubmit} className="space-y-4">
-                        <Input 
-                          placeholder="https://example.com/image.png" 
-                          value={imageUrl}
-                          onChange={(e) => setImageUrl(e.target.value)}
-                        />
-                        <Button type="submit" className="w-full" disabled={!imageUrl}>Add to Board</Button>
-                      </form>
-                    </TabsContent>
-
-                    <TabsContent value="file" className="mt-4">
-                      <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl">
-                        <Upload className="w-10 h-10 text-muted-foreground" />
-                        <input type="file" ref={fileInputRef} onChange={(e) => handleFileChange(e, 'board')} accept="image/*" className="hidden" />
-                        <Button onClick={() => fileInputRef.current?.click()} className="w-full">Browse Device</Button>
-                      </div>
-                    </TabsContent>
-                  </Tabs>
-                </DialogContent>
-              </Dialog>
+              <button
+                onClick={() => {
+                  setIsImageDialogOpen(true);
+                  onToolChange('image');
+                }}
+                className={cn(
+                  toolButtonClass, 
+                  activeTool === 'image' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                )}
+              >
+                <ImageIcon className="w-6 h-6 mb-0.5" />
+                <span className="text-[10px] font-bold uppercase">Image</span>
+              </button>
             </TooltipTrigger>
             <TooltipContent side="right">Image Layer</TooltipContent>
           </Tooltip>
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <Dialog open={isBgDialogOpen} onOpenChange={(open) => {
-                setIsBgDialogOpen(open);
-                if (open) onToolChange('background');
-              }}>
-                <DialogTrigger asChild>
-                  <button
-                    className={cn(
-                      toolButtonClass, 
-                      activeTool === 'background' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
-                    )}
-                  >
-                    <Palette className="w-6 h-6 mb-0.5" />
-                    <span className="text-[10px] font-bold uppercase">Background</span>
-                  </button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-2xl z-[20000]">
-                  <DialogHeader>
-                    <DialogTitle>Board Background</DialogTitle>
-                  </DialogHeader>
-                  <ScrollArea className="max-h-[80vh]">
-                    <div className="p-1 space-y-6">
-                      <div className="space-y-3">
-                        <h4 className="text-sm font-bold flex items-center gap-2">
-                          <Snowflake className="w-4 h-4 text-primary" />
-                          Board Management
-                        </h4>
-                        <Button 
-                          onClick={() => {
-                            onFreeze();
-                            setIsBgDialogOpen(false);
-                          }} 
-                          variant="outline" 
-                          className="w-full justify-start gap-2 h-12"
-                        >
-                          <Snowflake className="w-5 h-5" />
-                          <div>
-                            <p className="font-bold text-left">Freeze Current Content</p>
-                            <p className="text-[10px] text-muted-foreground">Bake all objects into background & clear</p>
-                          </div>
-                        </Button>
-                      </div>
-
-                      <div className="space-y-3">
-                        <h4 className="text-sm font-bold flex items-center gap-2">
-                          <Search className="w-4 h-4 text-primary" />
-                          Image Search
-                        </h4>
-                        <div className="flex gap-2">
-                          <Input 
-                            placeholder="e.g., shoe, park, universe" 
-                            value={bgSearchQuery}
-                            onChange={(e) => setBgSearchQuery(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
-                          />
-                          <Button onClick={() => handleSearchImages('bg')} disabled={isSearchingBg}>
-                            {isSearchingBg ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                          </Button>
-                        </div>
-                        
-                        {bgSearchResults.length > 0 && (
-                          <ScrollArea className="w-full whitespace-nowrap pb-2" orientation="horizontal">
-                            <div className="flex gap-3 p-1">
-                              {bgSearchResults.map((url, i) => (
-                                <button 
-                                  key={i}
-                                  onClick={() => {
-                                    onUpdateBackground({ type: 'image', value: url });
-                                    setIsBgDialogOpen(false);
-                                    setBgSearchResults([]);
-                                    setBgSearchQuery('');
-                                  }}
-                                  className="relative flex-none w-40 aspect-square rounded-lg overflow-hidden border-2 hover:border-primary transition-all group"
-                                >
-                                  <img src={url} alt="Search result" className="w-full h-full object-cover" />
-                                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                    <Check className="text-white w-6 h-6" />
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                            <ScrollBar orientation="horizontal" />
-                          </ScrollArea>
-                        )}
-                      </div>
-
-                      <div className="space-y-3">
-                        <h4 className="text-sm font-bold flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-primary" />
-                          AI Image Generation
-                        </h4>
-                        <div className="flex gap-2">
-                          <Input 
-                            placeholder="e.g., A park with 3 trees" 
-                            value={aiPrompt}
-                            onChange={(e) => setAiPrompt(e.target.value)}
-                            disabled={isAiGenerating}
-                          />
-                          <Button 
-                            onClick={handleAiBgGenerate} 
-                            disabled={isAiGenerating || !aiPrompt.trim()}
-                            size="icon"
-                          >
-                            {isAiGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                          </Button>
-                        </div>
-                        <p className="text-[10px] text-muted-foreground text-center">
-                          Generate a custom background image specifically from your prompt.
-                        </p>
-                      </div>
-
-                      <div className="space-y-3">
-                        <h4 className="text-sm font-bold flex items-center gap-2">
-                          <Palette className="w-4 h-4 text-primary" />
-                          Solid Colors
-                        </h4>
-                        <div className="grid grid-cols-6 gap-2">
-                          {BG_COLORS.map((color) => (
-                            <button
-                              key={color.value}
-                              onClick={() => {
-                                onUpdateBackground({ type: 'color', value: color.value });
-                                setIsBgDialogOpen(false);
-                              }}
-                              className="w-10 h-10 rounded-lg border border-border shadow-sm hover:scale-105 transition-transform"
-                              style={{ backgroundColor: color.value }}
-                              title={color.name}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-3">
-                        <h4 className="text-sm font-bold flex items-center gap-2">
-                          <ImageIcon className="w-4 h-4 text-primary" />
-                          Custom Image
-                        </h4>
-                        <Tabs defaultValue="url" className="w-full">
-                          <TabsList className="grid w-full grid-cols-2 h-8">
-                            <TabsTrigger value="url" className="text-xs">URL</TabsTrigger>
-                            <TabsTrigger value="file" className="text-xs">File</TabsTrigger>
-                          </TabsList>
-                          <TabsContent value="url" className="mt-2">
-                            <form onSubmit={handleBgImageSubmit} className="flex gap-2">
-                              <Input 
-                                placeholder="https://..." 
-                                value={bgImageUrl}
-                                onChange={(e) => setBgImageUrl(e.target.value)}
-                                className="h-9 text-xs"
-                              />
-                              <Button type="submit" size="sm" disabled={!bgImageUrl}>Set</Button>
-                            </form>
-                          </TabsContent>
-                          <TabsContent value="file" className="mt-2">
-                            <input 
-                              type="file" 
-                              ref={bgFileInputRef} 
-                              onChange={(e) => handleFileChange(e, 'bg')} 
-                              accept="image/*" 
-                              className="hidden" 
-                            />
-                            <Button 
-                              onClick={() => bgFileInputRef.current?.click()} 
-                              variant="outline" 
-                              className="w-full h-9 text-xs"
-                            >
-                              Upload Image
-                            </Button>
-                          </TabsContent>
-                        </Tabs>
-                      </div>
-
-                      <Button 
-                        variant="ghost" 
-                        className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          onUpdateBackground({ type: 'none', value: '' });
-                          setIsBgDialogOpen(false);
-                        }}
-                      >
-                        Reset Background
-                      </Button>
-                    </div>
-                  </ScrollArea>
-                </DialogContent>
-              </Dialog>
+              <button
+                onClick={() => {
+                  setIsBgDialogOpen(true);
+                  onToolChange('background');
+                }}
+                className={cn(
+                  toolButtonClass, 
+                  activeTool === 'background' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                )}
+              >
+                <Palette className="w-6 h-6 mb-0.5" />
+                <span className="text-[10px] font-bold uppercase">Background</span>
+              </button>
             </TooltipTrigger>
             <TooltipContent side="right">Background Management</TooltipContent>
           </Tooltip>
@@ -762,6 +461,315 @@ export default function Toolbar({
           </div>
         )}
       </div>
+
+      {/* Emoji Library Dialog */}
+      <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
+        <DialogContent className="sm:max-w-xl p-0 overflow-hidden z-[20000]">
+          <div className="p-4 border-b bg-muted/30">
+            <DialogHeader className="mb-4">
+              <DialogTitle className="flex items-center gap-2">
+                <Smile className="w-5 h-5 text-primary" />
+                Emoji Library
+              </DialogTitle>
+            </DialogHeader>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input 
+                placeholder="Search hundreds of emojis..." 
+                className="pl-10 h-11"
+                value={emojiSearch}
+                onChange={(e) => setEmojiSearch(e.target.value)}
+              />
+            </div>
+          </div>
+          <ScrollArea className="h-[450px]">
+            <div className="p-4 space-y-8">
+              {filteredEmojiCategories.map((category) => (
+                <div key={category.category}>
+                  <h4 className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span className="w-8 h-px bg-border"></span>
+                    {category.category}
+                  </h4>
+                  <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
+                    {category.items.map((item) => (
+                      <button
+                        key={item.char}
+                        onClick={() => {
+                          onAdd('emoji', item.char);
+                          setIsEmojiDialogOpen(false);
+                          setEmojiSearch('');
+                        }}
+                        className="text-3xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 hover:scale-110 active:scale-95 transition-all rounded-xl"
+                        title={item.keywords}
+                      >
+                        {item.char}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Insert Image Dialog */}
+      <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
+        <DialogContent className="sm:max-w-2xl z-[20000]">
+          <DialogHeader>
+            <DialogTitle>Insert Image</DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="search" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="search"><Search className="w-4 h-4 mr-1" /> Search</TabsTrigger>
+              <TabsTrigger value="url"><LinkIcon className="w-4 h-4 mr-1" /> URL</TabsTrigger>
+              <TabsTrigger value="file"><Upload className="w-4 h-4 mr-1" /> File</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="search" className="mt-4 space-y-4">
+              <div className="flex gap-2">
+                <Input 
+                  placeholder="Search for images (e.g., shoe, tree)..." 
+                  value={imageSearchQuery}
+                  onChange={(e) => setImageSearchQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
+                />
+                <Button onClick={() => handleSearchImages('board')} disabled={isSearchingImage}>
+                  {isSearchingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                </Button>
+              </div>
+              
+              {imageSearchResults.length > 0 ? (
+                <div className="relative">
+                  <ScrollArea className="w-full whitespace-nowrap overflow-hidden" orientation="horizontal">
+                    <div className="flex gap-3 p-1">
+                      {imageSearchResults.map((url, i) => (
+                        <button 
+                          key={i}
+                          onClick={() => {
+                            onAdd('image', url);
+                            setIsImageDialogOpen(false);
+                            setImageSearchResults([]);
+                            setImageSearchQuery('');
+                          }}
+                          className="relative flex-none w-48 aspect-video rounded-lg overflow-hidden border-2 hover:border-primary transition-all group"
+                        >
+                          <img src={url} alt="Search result" className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Check className="text-white w-8 h-8" />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                    <ScrollBar orientation="horizontal" className="hidden" />
+                  </ScrollArea>
+                  <p className="text-[10px] text-muted-foreground mt-2 italic">Scroll horizontally to see more results</p>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-40 text-muted-foreground border rounded-lg bg-muted/10">
+                  <Search className="w-10 h-10 mb-2 opacity-20" />
+                  <p className="text-sm">Enter a keyword to find images</p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="url" className="mt-4">
+              <form onSubmit={handleImageSubmit} className="space-y-4">
+                <Input 
+                  placeholder="https://example.com/image.png" 
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                />
+                <Button type="submit" className="w-full" disabled={!imageUrl}>Add to Board</Button>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="file" className="mt-4">
+              <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl">
+                <Upload className="w-10 h-10 text-muted-foreground" />
+                <input type="file" ref={fileInputRef} onChange={(e) => handleFileChange(e, 'board')} accept="image/*" className="hidden" />
+                <Button onClick={() => fileInputRef.current?.click()} className="w-full">Browse Device</Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
+
+      {/* Board Background Dialog */}
+      <Dialog open={isBgDialogOpen} onOpenChange={setIsBgDialogOpen}>
+        <DialogContent className="sm:max-w-2xl z-[20000]">
+          <DialogHeader>
+            <DialogTitle>Board Background</DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[70vh] px-1">
+            <div className="space-y-6 py-2">
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold flex items-center gap-2">
+                  <Snowflake className="w-4 h-4 text-primary" />
+                  Board Management
+                </h4>
+                <Button 
+                  onClick={() => {
+                    onFreeze();
+                    setIsBgDialogOpen(false);
+                  }} 
+                  variant="outline" 
+                  className="w-full justify-start gap-2 h-12"
+                >
+                  <Snowflake className="w-5 h-5" />
+                  <div className="text-left">
+                    <p className="font-bold text-xs">Freeze Current Content</p>
+                    <p className="text-[10px] text-muted-foreground">Bake all objects into background & clear</p>
+                  </div>
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold flex items-center gap-2">
+                  <Search className="w-4 h-4 text-primary" />
+                  Image Search
+                </h4>
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="e.g., shoe, park, universe" 
+                    value={bgSearchQuery}
+                    onChange={(e) => setBgSearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
+                  />
+                  <Button onClick={() => handleSearchImages('bg')} disabled={isSearchingBg}>
+                    {isSearchingBg ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                  </Button>
+                </div>
+                
+                {bgSearchResults.length > 0 ? (
+                  <div className="relative">
+                    <ScrollArea className="w-full whitespace-nowrap overflow-hidden" orientation="horizontal">
+                      <div className="flex gap-3 p-1">
+                        {bgSearchResults.map((url, i) => (
+                          <button 
+                            key={i}
+                            onClick={() => {
+                              onUpdateBackground({ type: 'image', value: url });
+                              setIsBgDialogOpen(false);
+                              setBgSearchResults([]);
+                              setBgSearchQuery('');
+                            }}
+                            className="relative flex-none w-40 aspect-square rounded-lg overflow-hidden border-2 hover:border-primary transition-all group"
+                          >
+                            <img src={url} alt="Search result" className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                              <Check className="text-white w-6 h-6" />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                      <ScrollBar orientation="horizontal" className="hidden" />
+                    </ScrollArea>
+                    <p className="text-[10px] text-muted-foreground mt-2 italic">Scroll horizontally for more options</p>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  AI Image Generation
+                </h4>
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="e.g., A park with 3 trees" 
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    disabled={isAiGenerating}
+                  />
+                  <Button 
+                    onClick={handleAiBgGenerate} 
+                    disabled={isAiGenerating || !aiPrompt.trim()}
+                    size="icon"
+                  >
+                    {isAiGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                  </Button>
+                </div>
+                <p className="text-[10px] text-muted-foreground text-center">
+                  Generate a custom background image specifically from your prompt.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-primary" />
+                  Solid Colors
+                </h4>
+                <div className="grid grid-cols-6 gap-2">
+                  {BG_COLORS.map((color) => (
+                    <button
+                      key={color.value}
+                      onClick={() => {
+                        onUpdateBackground({ type: 'color', value: color.value });
+                        setIsBgDialogOpen(false);
+                      }}
+                      className="w-10 h-10 rounded-lg border border-border shadow-sm hover:scale-105 transition-transform"
+                      style={{ backgroundColor: color.value }}
+                      title={color.name}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <h4 className="text-sm font-bold flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-primary" />
+                  Custom Image
+                </h4>
+                <Tabs defaultValue="url" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 h-8">
+                    <TabsTrigger value="url" className="text-xs">URL</TabsTrigger>
+                    <TabsTrigger value="file" className="text-xs">File</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="url" className="mt-2">
+                    <form onSubmit={handleBgImageSubmit} className="flex gap-2">
+                      <Input 
+                        placeholder="https://..." 
+                        value={bgImageUrl}
+                        onChange={(e) => setBgImageUrl(e.target.value)}
+                        className="h-9 text-xs"
+                      />
+                      <Button type="submit" size="sm" disabled={!bgImageUrl}>Set</Button>
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="file" className="mt-2">
+                    <input 
+                      type="file" 
+                      ref={bgFileInputRef} 
+                      onChange={(e) => handleFileChange(e, 'bg')} 
+                      accept="image/*" 
+                      className="hidden" 
+                    />
+                    <Button 
+                      onClick={() => bgFileInputRef.current?.click()} 
+                      variant="outline" 
+                      className="w-full h-9 text-xs"
+                    >
+                      Upload Image
+                    </Button>
+                  </TabsContent>
+                </Tabs>
+              </div>
+
+              <Button 
+                variant="ghost" 
+                className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={() => {
+                  onUpdateBackground({ type: 'none', value: '' });
+                  setIsBgDialogOpen(false);
+                }}
+              >
+                Reset Background
+              </Button>
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }
