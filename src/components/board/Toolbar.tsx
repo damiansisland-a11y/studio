@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { BoardObject, BoardObjectType } from '@/lib/types';
 import { 
   Type, 
@@ -8,7 +8,10 @@ import {
   Smile, 
   Search,
   Pencil,
-  MousePointer2
+  MousePointer2,
+  Upload,
+  Link as LinkIcon,
+  Cloud
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -27,6 +30,12 @@ import {
   TooltipProvider,
   TooltipTrigger 
 } from '@/components/ui/tooltip';
+import { 
+  Tabs, 
+  TabsContent, 
+  TabsList, 
+  TabsTrigger 
+} from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { ToolType } from './SmartBoard';
 
@@ -149,6 +158,7 @@ export default function Toolbar({
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [isEmojiDialogOpen, setIsEmojiDialogOpen] = useState(false);
   const [emojiSearch, setEmojiSearch] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,6 +166,20 @@ export default function Toolbar({
       onAdd('image', imageUrl);
       setImageUrl('');
       setIsImageDialogOpen(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        onAdd('image', dataUrl);
+        setIsImageDialogOpen(false);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -246,22 +270,69 @@ export default function Toolbar({
                     <span className="text-[10px] font-bold uppercase">Image</span>
                   </button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="sm:max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Insert Image from URL</DialogTitle>
+                    <DialogTitle>Insert Image</DialogTitle>
                   </DialogHeader>
-                  <form onSubmit={handleImageSubmit} className="space-y-4">
-                    <Input 
-                      placeholder="https://example.com/image.png" 
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                    />
-                    <Button type="submit" className="w-full">Add Image</Button>
-                  </form>
+                  <Tabs defaultValue="url" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                      <TabsTrigger value="url" className="flex items-center gap-2">
+                        <LinkIcon className="w-4 h-4" /> URL
+                      </TabsTrigger>
+                      <TabsTrigger value="file" className="flex items-center gap-2">
+                        <Upload className="w-4 h-4" /> File
+                      </TabsTrigger>
+                      <TabsTrigger value="drive" className="flex items-center gap-2">
+                        <Cloud className="w-4 h-4" /> Drive
+                      </TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="url" className="mt-4">
+                      <form onSubmit={handleImageSubmit} className="space-y-4">
+                        <div className="space-y-2">
+                          <p className="text-sm text-muted-foreground">Enter a web address for the image.</p>
+                          <Input 
+                            placeholder="https://example.com/image.png" 
+                            value={imageUrl}
+                            onChange={(e) => setImageUrl(e.target.value)}
+                          />
+                        </div>
+                        <Button type="submit" className="w-full" disabled={!imageUrl}>Add from URL</Button>
+                      </form>
+                    </TabsContent>
+
+                    <TabsContent value="file" className="mt-4">
+                      <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl bg-muted/30">
+                        <Upload className="w-10 h-10 text-muted-foreground mb-2" />
+                        <p className="text-sm text-center text-muted-foreground">Upload a photo directly from your device.</p>
+                        <input 
+                          type="file" 
+                          ref={fileInputRef}
+                          onChange={handleFileChange}
+                          accept="image/*"
+                          className="hidden" 
+                        />
+                        <Button onClick={() => fileInputRef.current?.click()} className="w-full">
+                          Browse Files
+                        </Button>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="drive" className="mt-4">
+                      <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl bg-muted/30 opacity-60">
+                        <Cloud className="w-10 h-10 text-muted-foreground mb-2" />
+                        <p className="text-sm text-center text-muted-foreground font-medium">Google Drive Integration</p>
+                        <p className="text-xs text-center text-muted-foreground">Sign in to your Google account to access your photos and documents.</p>
+                        <Button variant="outline" className="w-full mt-2" disabled>
+                          Connect to Google Drive
+                        </Button>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
                 </DialogContent>
               </Dialog>
             </TooltipTrigger>
-            <TooltipContent side="right">Add web image</TooltipContent>
+            <TooltipContent side="right">Add web image, file or Drive</TooltipContent>
           </Tooltip>
 
           <Tooltip>
