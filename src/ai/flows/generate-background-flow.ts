@@ -22,7 +22,7 @@ const generateBackgroundFlow = ai.defineFlow(
   async (input) => {
     console.log(`[AI Flow] Background request for: "${input.prompt}"`);
 
-    // Step 1: Attempt True AI Generation with Imagen
+    // Step 1: Attempt True AI Generation with Imagen-3
     try {
       console.log('[AI Flow] Attempting Imagen-3 generation...');
       const response = await ai.generate({
@@ -46,19 +46,19 @@ const generateBackgroundFlow = ai.defineFlow(
       console.warn('[AI Flow] Imagen generation failed or unavailable. Switching to Smart Search fallback.', e);
     }
 
-    // Step 2: Smart Search Fallback
+    // Step 2: Smart Search Fallback (Gemini refined)
     try {
       console.log('[AI Flow] Running Gemini Smart Search matching...');
       const { text } = await ai.generate({
-        prompt: `The user needs a background image for a classroom board depicting: "${input.prompt}". 
-        Extract a single, highly descriptive search keyword or short phrase (max 2 words) that would best find a high-quality stock photo for this subject.
-        Respond with ONLY the keyword(s), nothing else.`,
+        prompt: `The user needs a high-quality classroom background depicting: "${input.prompt}". 
+        Extract a single, highly descriptive search keyword or short phrase (max 2 words) that would best find a professional stock photo for this subject.
+        Respond with ONLY the keyword(s), nothing else. Example: "oak tree", "blue sneakers", "mountain range".`,
       });
       
-      const keyword = text.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const keyword = text.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ',');
       const seed = Math.floor(Math.random() * 1000000);
       
-      // Using LoremFlickr for reliable, keyword-based images
+      // Using LoremFlickr with specific keywords and randomized seed for variety
       const stockUrl = `https://loremflickr.com/1920/1080/${keyword}?lock=${seed}`;
       
       console.log(`[AI Flow] Returning smart match for "${keyword}": ${stockUrl}`);

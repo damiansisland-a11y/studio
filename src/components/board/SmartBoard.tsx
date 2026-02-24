@@ -204,7 +204,7 @@ export default function SmartBoard() {
       setIsFreezing(true);
       
       // 2. Wait for React to process state change and for browser to paint
-      // We use multiple RAFs to ensure all selection boxes/handles are definitely hidden
+      // Using a longer delay to ensure selection boxes are 100% gone
       await new Promise(r => setTimeout(r, 800));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -223,7 +223,7 @@ export default function SmartBoard() {
       
       toast({
         title: "Board Frozen",
-        description: "Annotations baked into background.",
+        description: "Annotations baked into background successfully.",
       });
     } catch (error) {
       console.error('Freeze error:', error);
@@ -283,7 +283,7 @@ export default function SmartBoard() {
         activeTool={activeTool}
         onToolChange={(tool) => {
           setActiveTool(tool);
-          if (tool === 'background') {
+          if (tool === 'background' || tool === 'image') {
             setSelectedId(null);
           }
         }}

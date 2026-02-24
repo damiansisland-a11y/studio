@@ -47,21 +47,6 @@ import { ToolType } from './SmartBoard';
 import { generateBackground } from '@/ai/flows/generate-background-flow';
 import { useToast } from '@/hooks/use-toast';
 
-interface ToolbarProps {
-  onAdd: (type: BoardObjectType, content: string) => void;
-  activeTool: ToolType;
-  onToolChange: (tool: ToolType) => void;
-  penColor: string;
-  onPenColorChange: (color: string) => void;
-  penWidth: number;
-  onPenWidthChange: (width: number) => void;
-  selectedObject: BoardObject | null;
-  onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
-  onClearPen: () => void;
-  onUpdateBackground: (background: BoardBackground) => void;
-  onFreeze: () => void;
-}
-
 const EMOJI_DATA = [
   { 
     category: 'Smileys & Emotion', 
@@ -172,7 +157,6 @@ export default function Toolbar({
   const [isBgDialogOpen, setIsBgDialogOpen] = useState(false);
   const [emojiSearch, setEmojiSearch] = useState('');
   
-  // Search State
   const [imageSearchQuery, setImageSearchQuery] = useState('');
   const [imageSearchResults, setImageSearchResults] = useState<string[]>([]);
   const [isSearchingImage, setIsSearchingImage] = useState(false);
@@ -194,15 +178,6 @@ export default function Toolbar({
     }
   };
 
-  const handleBgImageSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (bgImageUrl) {
-      onUpdateBackground({ type: 'image', value: bgImageUrl });
-      setBgImageUrl('');
-      setIsBgDialogOpen(false);
-    }
-  };
-
   const handleSearchImages = async (target: 'board' | 'bg') => {
     const query = target === 'board' ? imageSearchQuery : bgSearchQuery;
     if (!query.trim()) return;
@@ -211,15 +186,15 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
-      // Clean tags to focus on the main subject
+      // Clean tags more specifically for relevance
       const cleanTags = query.trim()
         .toLowerCase()
-        .replace(/\b(a|an|the|of|in|on|with|some)\b/g, '')
+        .replace(/\b(a|an|the|of|in|on|with|some|showing|photo|of)\b/g, '')
         .trim()
         .replace(/\s+/g, ',');
         
-      const results = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(seed => {
-        const uniqueId = Math.floor(Math.random() * 1000000);
+      const results = Array.from({ length: 12 }, (_, i) => {
+        const uniqueId = Math.floor(Math.random() * 1000000) + i;
         return `https://loremflickr.com/800/600/${cleanTags}?lock=${uniqueId}`;
       });
       
@@ -306,7 +281,6 @@ export default function Toolbar({
   return (
     <TooltipProvider delayDuration={200}>
       <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[10000] pointer-events-none">
-        {/* Main Toolbar */}
         <div className="flex flex-col gap-3 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px] pointer-events-auto">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -417,7 +391,6 @@ export default function Toolbar({
           </Tooltip>
         </div>
 
-        {/* Settings Toolbar */}
         {showSettingsToolbar && (
           <div className="w-[160px] bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
             <div className="space-y-3">
@@ -469,7 +442,6 @@ export default function Toolbar({
         )}
       </div>
 
-      {/* Emoji Library Dialog */}
       <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
         <DialogContent className="sm:max-w-xl p-0 overflow-hidden z-[20000]">
           <div className="p-4 border-b bg-muted/30">
@@ -520,9 +492,8 @@ export default function Toolbar({
         </DialogContent>
       </Dialog>
 
-      {/* Insert Image Dialog */}
       <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
-        <DialogContent className="sm:max-w-2xl z-[20000] p-6 overflow-hidden">
+        <DialogContent className="sm:max-w-3xl z-[20000] p-6 overflow-hidden max-h-[90vh]">
           <DialogHeader className="mb-4">
             <DialogTitle className="flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-primary" />
@@ -536,27 +507,27 @@ export default function Toolbar({
               <TabsTrigger value="file" className="flex items-center gap-2"><Upload className="w-4 h-4" /> File</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="search" className="space-y-6 w-full overflow-hidden">
+            <TabsContent value="search" className="space-y-6 w-full">
               <div className="flex items-center gap-2 w-full">
-                <div className="relative flex-1 min-w-0">
+                <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input 
-                    placeholder="Search for images (e.g., surfboard, shoe)..." 
+                    placeholder="Search for images (e.g., blue hats, surfboard)..." 
                     value={imageSearchQuery}
                     onChange={(e) => setImageSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
-                    className="pl-10 w-full"
+                    className="pl-10 w-full h-12"
                   />
                 </div>
-                <Button onClick={() => handleSearchImages('board')} disabled={isSearchingImage} className="shrink-0">
+                <Button onClick={() => handleSearchImages('board')} disabled={isSearchingImage} className="h-12 px-6">
                   {isSearchingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : "Search"}
                 </Button>
               </div>
               
-              <div className="relative min-h-[180px] border rounded-xl bg-muted/10 p-2 w-full overflow-hidden">
+              <div className="relative min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4 overflow-hidden">
                 {imageSearchResults.length > 0 ? (
-                  <ScrollArea className="w-full whitespace-nowrap">
-                    <div className="flex gap-4 p-2 w-max">
+                  <div className="w-full overflow-x-auto pb-4 custom-scrollbar">
+                    <div className="flex gap-4 w-max h-[240px]">
                       {imageSearchResults.map((url, i) => (
                         <button 
                           key={i}
@@ -566,25 +537,29 @@ export default function Toolbar({
                             setImageSearchResults([]);
                             setImageSearchQuery('');
                           }}
-                          className="relative flex-none w-48 aspect-video rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md"
+                          className="relative flex-none w-[320px] h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white"
                         >
-                          <img src={url} alt="Search result" className="w-full h-full object-cover" />
+                          <img 
+                            src={url} 
+                            alt="Search result" 
+                            className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                            loading="lazy"
+                          />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                            <Check className="text-white w-8 h-8" />
+                            <Check className="text-white w-12 h-12" />
                           </div>
                         </button>
                       ))}
                     </div>
-                    <ScrollBar orientation="horizontal" />
-                  </ScrollArea>
+                  </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center h-[240px] text-muted-foreground">
                     {isSearchingImage ? (
-                      <Loader2 className="w-10 h-10 animate-spin opacity-20" />
+                      <Loader2 className="w-12 h-12 animate-spin opacity-20" />
                     ) : (
                       <>
-                        <ImageIcon className="w-10 h-10 mb-2 opacity-20" />
-                        <p className="text-sm">Type a keyword and press search</p>
+                        <ImageIcon className="w-16 h-16 mb-4 opacity-10" />
+                        <p className="text-base font-medium">Enter keywords and search</p>
                       </>
                     )}
                   </div>
@@ -598,37 +573,37 @@ export default function Toolbar({
                   placeholder="Paste image URL here (https://...)" 
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
+                  className="h-12"
                 />
-                <Button type="submit" className="w-full" disabled={!imageUrl}>Add to Board</Button>
+                <Button type="submit" className="w-full h-12 text-lg" disabled={!imageUrl}>Add to Board</Button>
               </form>
             </TabsContent>
 
             <TabsContent value="file" className="mt-4">
-              <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl">
-                <Upload className="w-10 h-10 text-muted-foreground" />
+              <div className="space-y-4 flex flex-col items-center justify-center p-12 border-4 border-dashed rounded-2xl bg-muted/5">
+                <Upload className="w-12 h-12 text-muted-foreground mb-2" />
                 <input type="file" ref={fileInputRef} onChange={(e) => handleFileChange(e, 'board')} accept="image/*" className="hidden" />
-                <Button onClick={() => fileInputRef.current?.click()} className="w-full">Browse Device</Button>
+                <Button onClick={() => fileInputRef.current?.click()} className="w-full h-12">Browse Files</Button>
               </div>
             </TabsContent>
           </Tabs>
         </DialogContent>
       </Dialog>
 
-      {/* Board Background Dialog */}
       <Dialog open={isBgDialogOpen} onOpenChange={setIsBgDialogOpen}>
-        <DialogContent className="sm:max-w-2xl z-[20000] p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-3xl z-[20000] p-0 overflow-hidden max-h-[90vh]">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="flex items-center gap-2">
-              <Palette className="w-5 h-5 text-primary" />
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Palette className="w-6 h-6 text-primary" />
               Board Background
             </DialogTitle>
           </DialogHeader>
           <ScrollArea className="max-h-[80vh] w-full">
-            <div className="p-6 pt-2 space-y-8 w-full">
+            <div className="p-6 pt-2 space-y-8">
               <div className="space-y-3">
-                <h4 className="text-sm font-bold flex items-center gap-2">
+                <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Snowflake className="w-4 h-4 text-primary" />
-                  Board Management
+                  Smart Management
                 </h4>
                 <Button 
                   onClick={() => {
@@ -636,41 +611,41 @@ export default function Toolbar({
                     setIsBgDialogOpen(false);
                   }} 
                   variant="outline" 
-                  className="w-full justify-start gap-2 h-14"
+                  className="w-full justify-start gap-4 h-16 rounded-2xl hover:bg-primary/5 transition-all group"
                 >
-                  <Snowflake className="w-5 h-5" />
+                  <Snowflake className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
                   <div className="text-left">
-                    <p className="font-bold text-xs uppercase">Freeze Current Content</p>
-                    <p className="text-[10px] text-muted-foreground">Bake all objects into background & clear workspace</p>
+                    <p className="font-bold text-sm">Freeze Content</p>
+                    <p className="text-xs text-muted-foreground">Bake all objects into the background to keep the board clean</p>
                   </div>
                 </Button>
               </div>
 
-              <div className="space-y-3 w-full">
-                <h4 className="text-sm font-bold flex items-center gap-2">
+              <div className="space-y-4">
+                <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Search className="w-4 h-4 text-primary" />
-                  Image Search
+                  Google-Style Search
                 </h4>
                 <div className="flex items-center gap-2 w-full">
-                  <div className="relative flex-1 min-w-0">
+                  <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
-                      placeholder="e.g., forest, space, park with 3 trees" 
+                      placeholder="e.g., 3 trees in a park, blue sneakers..." 
                       value={bgSearchQuery}
                       onChange={(e) => setBgSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
-                      className="pl-10 w-full"
+                      className="pl-10 w-full h-12"
                     />
                   </div>
-                  <Button onClick={() => handleSearchImages('bg')} disabled={isSearchingBg} className="shrink-0">
+                  <Button onClick={() => handleSearchImages('bg')} disabled={isSearchingBg} className="h-12 px-6 shrink-0">
                     {isSearchingBg ? <Loader2 className="w-4 h-4 animate-spin" /> : "Search"}
                   </Button>
                 </div>
                 
-                <div className="relative border rounded-xl bg-muted/10 p-2 w-full overflow-hidden min-h-[140px]">
+                <div className="relative border rounded-2xl bg-muted/5 p-4 overflow-hidden min-h-[220px] w-full">
                   {bgSearchResults.length > 0 ? (
-                    <ScrollArea className="w-full whitespace-nowrap">
-                      <div className="flex gap-4 p-2 w-max">
+                    <div className="w-full overflow-x-auto pb-4 custom-scrollbar">
+                      <div className="flex gap-4 w-max h-[180px]">
                         {bgSearchResults.map((url, i) => (
                           <button 
                             key={i}
@@ -680,55 +655,59 @@ export default function Toolbar({
                               setBgSearchResults([]);
                               setBgSearchQuery('');
                             }}
-                            className="relative flex-none w-40 aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md"
+                            className="relative flex-none w-[240px] h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white"
                           >
-                            <img src={url} alt="Search result" className="w-full h-full object-cover" />
+                            <img 
+                              src={url} 
+                              alt="Search result" 
+                              className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                              loading="lazy"
+                            />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <Check className="text-white w-6 h-6" />
+                              <Check className="text-white w-10 h-10" />
                             </div>
                           </button>
                         ))}
                       </div>
-                      <ScrollBar orientation="horizontal" />
-                    </ScrollArea>
+                    </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-28 text-muted-foreground">
-                      <Search className="w-8 h-8 mb-2 opacity-20" />
-                      <p className="text-xs">Search for a specific background subject</p>
+                    <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground">
+                      <Search className="w-12 h-12 mb-3 opacity-10" />
+                      <p className="text-sm">Find the perfect background for your lesson</p>
                     </div>
                   )}
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-sm font-bold flex items-center gap-2">
+                <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Sparkles className="w-4 h-4 text-primary" />
-                  AI Prompted Image
+                  AI Prompt Generation
                 </h4>
                 <div className="flex gap-2">
                   <Input 
-                    placeholder="e.g., A bright sunny park with exactly 3 trees" 
+                    placeholder="Describe your perfect background scene..." 
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     disabled={isAiGenerating}
-                    className="flex-1"
+                    className="flex-1 h-12"
                   />
                   <Button 
                     onClick={handleAiBgGenerate} 
                     disabled={isAiGenerating || !aiPrompt.trim()}
-                    className="shrink-0"
+                    className="h-12 px-6"
                   >
-                    {isAiGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {isAiGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
                   </Button>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-sm font-bold flex items-center gap-2">
+                <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Palette className="w-4 h-4 text-primary" />
-                  Background Colors
+                  Classic Colors
                 </h4>
-                <div className="grid grid-cols-6 gap-3">
+                <div className="grid grid-cols-6 gap-4">
                   {BG_COLORS.map((color) => (
                     <button
                       key={color.value}
@@ -736,7 +715,7 @@ export default function Toolbar({
                         onUpdateBackground({ type: 'color', value: color.value });
                         setIsBgDialogOpen(false);
                       }}
-                      className="w-10 h-10 rounded-xl border border-border shadow-sm hover:scale-110 transition-transform"
+                      className="w-full aspect-square rounded-2xl border border-border shadow-sm hover:scale-110 transition-transform ring-offset-2 hover:ring-2 hover:ring-primary"
                       style={{ backgroundColor: color.value }}
                       title={color.name}
                     />
@@ -744,16 +723,16 @@ export default function Toolbar({
                 </div>
               </div>
 
-              <div className="pt-4 flex flex-col gap-2">
+              <div className="pt-4">
                 <Button 
                   variant="ghost" 
-                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="w-full h-12 text-destructive hover:text-destructive hover:bg-destructive/10 rounded-xl"
                   onClick={() => {
                     onUpdateBackground({ type: 'none', value: '' });
                     setIsBgDialogOpen(false);
                   }}
                 >
-                  Clear Background
+                  Reset Background
                 </Button>
               </div>
             </div>
