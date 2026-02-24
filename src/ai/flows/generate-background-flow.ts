@@ -19,10 +19,11 @@ const generateBackgroundFlow = ai.defineFlow(
     outputSchema: z.string().describe('The URL of the generated image.'),
   },
   async (input) => {
-    try {
-      console.log(`[AI Flow] Starting generation for: "${input.prompt}"`);
+    // We remove the try/catch fallback to ensure the user gets either 
+    // their specific image or a clear error message in the UI.
+    console.log(`[AI Flow] Generating custom image for prompt: "${input.prompt}"`);
 
-      // Using imagen-3 for more accurate and specific image generation
+    try {
       const { media } = await ai.generate({
         model: 'googleai/imagen-3',
         prompt: `A clean, professional, high-resolution photographic background for an educational smartboard. The image must specifically and accurately depict: ${input.prompt}. The composition should be wide-angle, bright, and have plenty of open space for overlaying text and classroom notes. High quality, realistic photography.`,
@@ -37,16 +38,13 @@ const generateBackgroundFlow = ai.defineFlow(
       });
       
       if (media?.url) {
-        console.log(`[AI Flow] Successfully generated image URL`);
         return media.url;
       }
 
-      throw new Error('No media URL returned from model');
-    } catch (e) {
-      console.error('[AI Flow] Generation failed:', e);
-      // If generation fails, we return a neutral high-quality placeholder rather than a hardcoded nature image
-      // This ensures we aren't "stuck" on a specific theme if quotas are hit
-      return 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=2070&auto=format&fit=crop';
+      throw new Error('The AI model did not return a valid image.');
+    } catch (error: any) {
+      console.error('[AI Flow] Background generation error:', error);
+      throw new Error(error.message || 'Failed to generate custom background image.');
     }
   }
 );

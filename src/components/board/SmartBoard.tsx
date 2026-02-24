@@ -205,7 +205,7 @@ export default function SmartBoard() {
       
       // 2. Wait for React to process state change and for browser to paint
       // We use a longer timeout and multiple RAFs to ensure all selection boxes/handles are hidden
-      await new Promise(r => setTimeout(r, 500));
+      await new Promise(r => setTimeout(r, 600));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       // 3. Capture the board content
