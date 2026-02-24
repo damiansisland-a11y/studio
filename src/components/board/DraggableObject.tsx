@@ -246,7 +246,13 @@ export default function DraggableObject({
   };
 
   const handleBlur = () => {
-    if (isEditing) onCommit();
+    if (isEditing) {
+      if (object.type === 'text' && object.content.trim() === '') {
+        onRemove();
+      } else {
+        onCommit();
+      }
+    }
     setIsEditing(false);
   };
 
