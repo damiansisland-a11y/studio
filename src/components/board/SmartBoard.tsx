@@ -204,7 +204,8 @@ export default function SmartBoard() {
       setIsFreezing(true);
       
       // 2. Wait for UI to hide handles and ensure browser has painted clean state
-      await new Promise(r => setTimeout(r, 250));
+      // Use double requestAnimationFrame to ensure React state updates and browser paints are complete
+      await new Promise(r => setTimeout(r, 300));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       // 3. Capture the board content
@@ -280,7 +281,13 @@ export default function SmartBoard() {
       <Toolbar 
         onAdd={addObject} 
         activeTool={activeTool}
-        onToolChange={setActiveTool}
+        onToolChange={(tool) => {
+          setActiveTool(tool);
+          // Auto-deselect when switching to background tool
+          if (tool === 'background') {
+            setSelectedId(null);
+          }
+        }}
         penColor={penColor}
         onPenColorChange={setPenColor}
         penWidth={penWidth}

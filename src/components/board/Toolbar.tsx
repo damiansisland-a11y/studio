@@ -122,7 +122,7 @@ const EMOJI_DATA = [
       { char: '🎓', keywords: 'graduation' }, { char: '🏫', keywords: 'school' },
       { char: '🏛', keywords: 'museum' }, { char: '🧪', keywords: 'test tube' },
       { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
-      { char: '💻', keywords: 'laptop' }, { char: '⌨️', keywords: 'keyboard' },
+      { char: '💻', keywords: 'laptop' }, { char: '⌨️', keyboard: 'keyboard' },
       { char: '🖱', keywords: 'mouse' }, { char: '🎒', keywords: 'backpack' }
     ] 
   }
@@ -203,13 +203,13 @@ export default function Toolbar({
       setAiPrompt('');
       toast({
         title: "Background Updated",
-        description: "AI found a matching theme for your lesson.",
+        description: `Generated image for: ${aiPrompt}`,
       });
     } catch (err: any) {
       toast({
         variant: "destructive",
-        title: "Search Failed",
-        description: "Could not find a matching theme. Try a different topic.",
+        title: "Generation Failed",
+        description: "Could not create background. Please try again.",
       });
     } finally {
       setIsAiGenerating(false);
@@ -466,7 +466,7 @@ export default function Toolbar({
                         <Button 
                           onClick={() => {
                             onFreeze();
-                            setIsBgDialogOpen(false);
+                            setIsBgDialogOpen(false); // Close dialog on freeze
                           }} 
                           variant="outline" 
                           className="w-full justify-start gap-2 h-12"
@@ -482,11 +482,11 @@ export default function Toolbar({
                       <div className="space-y-3">
                         <h4 className="text-sm font-bold flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-primary" />
-                          AI Smart Search (Free)
+                          AI Image Generation
                         </h4>
                         <div className="flex gap-2">
                           <Input 
-                            placeholder="A chemistry lab, space, forest..." 
+                            placeholder="e.g., A park with 3 trees" 
                             value={aiPrompt}
                             onChange={(e) => setAiPrompt(e.target.value)}
                             disabled={isAiGenerating}
@@ -500,7 +500,7 @@ export default function Toolbar({
                           </Button>
                         </div>
                         <p className="text-[10px] text-muted-foreground text-center">
-                          Uses AI to find the perfect background for your topic.
+                          Generate a custom background image specifically from your prompt.
                         </p>
                       </div>
 
