@@ -9,6 +9,14 @@ import { useToast } from '@/hooks/use-toast';
 
 export type ToolType = 'select' | 'pen';
 
+// Define strict layer boundaries for each content type
+const LAYER_Z_INDEX_BASE: Record<BoardObjectType, number> = {
+  image: 1000, // Layer 1: Back
+  emoji: 2000, // Layer 2: Mid-Back
+  text: 3000,  // Layer 3: Mid-Front
+  path: 4000,  // Layer 4: Front
+};
+
 export default function SmartBoard() {
   const [objects, setObjects] = useState<BoardObject[]>([]);
   const [past, setPast] = useState<BoardObject[][]>([]);
@@ -18,7 +26,14 @@ export default function SmartBoard() {
   const [penColor, setPenColor] = useState('#000000');
   const [penWidth, setPenWidth] = useState(4);
   
-  const nextZIndex = useRef(1);
+  // Track independent z-index counters for each layer
+  const nextZIndices = useRef<Record<BoardObjectType, number>>({
+    image: 1,
+    emoji: 1,
+    text: 1,
+    path: 1,
+  });
+
   const { toast } = useToast();
 
   const selectedObject = useMemo(() => 
@@ -72,6 +87,9 @@ export default function SmartBoard() {
       fontSize = 84; 
     }
 
+    // Assign z-index based on the specific layer for this type
+    const zIndex = LAYER_Z_INDEX_BASE[type] + (nextZIndices.current[type]++);
+
     const newObject: BoardObject = {
       id,
       type,
@@ -82,7 +100,7 @@ export default function SmartBoard() {
       height,
       rotation: 0,
       fontSize,
-      zIndex: nextZIndex.current++,
+      zIndex,
       color: extra?.color || (type === 'text' || type === 'path' ? penColor : undefined),
       strokeWidth: extra?.strokeWidth || penWidth,
       ...extra
@@ -109,9 +127,14 @@ export default function SmartBoard() {
   }, [selectedId, objects, recordAction]);
 
   const bringToFront = useCallback((id: string) => {
-    setObjects((prev) =>
-      prev.map((obj) => (obj.id === id ? { ...obj, zIndex: nextZIndex.current++ } : obj))
-    );
+    setObjects((prev) => {
+      const target = prev.find(o => o.id === id);
+      if (!target) return prev;
+      
+      // Update the z-index within the specific layer range
+      const newZ = LAYER_Z_INDEX_BASE[target.type] + (nextZIndices.current[target.type]++);
+      return prev.map((obj) => (obj.id === id ? { ...obj, zIndex: newZ } : obj));
+    });
   }, []);
 
   return (
