@@ -8,13 +8,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const GenerateBackgroundInputSchema = z.object({
-  prompt: z.string().describe('The description of the background to find.'),
-});
-
-/**
- * Curated list of high-quality educational stock images.
- */
 const STOCK_BACKGROUNDS = [
   { id: 'lab', keywords: 'science laboratory chemistry lab experiments beaker test tubes medicine biology', url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=2070&auto=format&fit=crop' },
   { id: 'space', keywords: 'space galaxy stars planets nebula cosmos universe astronomy rocket', url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop' },
@@ -33,40 +26,50 @@ const STOCK_BACKGROUNDS = [
 const generateBackgroundFlow = ai.defineFlow(
   {
     name: 'generateBackgroundFlow',
-    inputSchema: GenerateBackgroundInputSchema,
+    inputSchema: z.object({ prompt: z.string() }),
     outputSchema: z.string().describe('The URL of the background image.'),
   },
   async (input) => {
-    console.log(`[AI Flow] Smart searching for: "${input.prompt}"`);
+    console.log(`[AI Flow] Smart searching for background: "${input.prompt}"`);
     
     try {
       const response = await ai.generate({
-        prompt: `You are an educational content curator. Your task is to match a user's request to the best possible background image category.
-        
-        User Request: "${input.prompt}"
+        system: `You are an educational background selector for a classroom smartboard. 
+        Your task is to match the user's request to the absolute BEST category ID from the provided list.
         
         Available Categories:
-        ${STOCK_BACKGROUNDS.map((bg, i) => `${i}: ${bg.id} (${bg.keywords})`).join('\n')}
+        ${STOCK_BACKGROUNDS.map(bg => `- ${bg.id}: ${bg.keywords}`).join('\n')}
         
-        Identify the single best category index (0-11). If you are unsure, pick the one that is most conceptually related. Only pick index 5 (Library) if no other category makes sense.`,
+        Guidelines:
+        - If the topic is science, chemistry, or medicine, use 'lab'.
+        - If the topic is nature, trees, or environment, use 'nature'.
+        - If the topic is history, archeology, or old ruins, use 'history'.
+        - If the topic is planets, stars, or cosmos, use 'space'.
+        - If the topic is computer, digital, coding, or future, use 'tech'.
+        - If the topic is numbers, equations, or physics, use 'math'.
+        - If unsure, use 'library'.`,
+        prompt: `User request: "${input.prompt}"`,
         output: {
           schema: z.object({
-            selectedIndex: z.number().min(0).max(STOCK_BACKGROUNDS.length - 1).describe('The index of the chosen category'),
-            matchReason: z.string().describe('Why this is a good match')
+            selectedId: z.string().describe('The ID of the chosen category'),
+            matchReason: z.string().describe('Why this category matches the request')
           })
         }
       });
       
       const result = response.output;
-      if (result && typeof result.selectedIndex === 'number' && STOCK_BACKGROUNDS[result.selectedIndex]) {
-        console.log(`[AI Flow] Selected: ${STOCK_BACKGROUNDS[result.selectedIndex].id}. Reason: ${result.matchReason}`);
-        return STOCK_BACKGROUNDS[result.selectedIndex].url;
+      if (result && result.selectedId) {
+        const match = STOCK_BACKGROUNDS.find(bg => bg.id === result.selectedId);
+        if (match) {
+          console.log(`[AI Flow] Selected category: ${match.id}. Reason: ${result.matchReason}`);
+          return match.url;
+        }
       }
     } catch (e) {
       console.error('[AI Flow] Smart Search Error:', e);
     }
 
-    // Default fallback
+    // Default fallback to Library (index 5)
     console.log('[AI Flow] Falling back to default library image.');
     return STOCK_BACKGROUNDS[5].url; 
   }
