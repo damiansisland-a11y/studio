@@ -147,7 +147,6 @@ interface ToolbarProps {
   onClearPen: () => void;
   onUpdateBackground: (newBackground: BoardBackground) => void;
   onFreeze: () => void;
-  onClearBoard: () => void;
 }
 
 export default function Toolbar({ 
@@ -162,8 +161,7 @@ export default function Toolbar({
   onUpdateObject,
   onClearPen,
   onUpdateBackground,
-  onFreeze,
-  onClearBoard
+  onFreeze
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
@@ -639,7 +637,7 @@ export default function Toolbar({
                   </Button>
                   <Button 
                     onClick={() => {
-                      onClearBoard();
+                      onUpdateBackground({ type: 'none', value: '' });
                       setIsBgDialogOpen(false);
                     }} 
                     variant="outline" 
@@ -648,7 +646,7 @@ export default function Toolbar({
                     <Eraser className="w-6 h-6 text-destructive group-hover:scale-110 transition-transform" />
                     <div className="text-left">
                       <p className="font-bold text-sm">Clear Board</p>
-                      <p className="text-[10px] text-muted-foreground line-clamp-1">Remove all objects and drawings</p>
+                      <p className="text-[10px] text-muted-foreground line-clamp-1">Reset to blank workspace</p>
                     </div>
                   </Button>
                 </div>
