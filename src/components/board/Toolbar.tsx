@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -134,6 +135,21 @@ const BG_COLORS = [
   { name: 'Slate', value: '#f8fafc' },
 ];
 
+interface ToolbarProps {
+  onAdd: (type: BoardObjectType, content: string, extra?: Partial<BoardObject>) => void;
+  activeTool: ToolType;
+  onToolChange: (tool: ToolType) => void;
+  penColor: string;
+  onPenColorChange: (color: string) => void;
+  penWidth: number;
+  onPenWidthChange: (width: number) => void;
+  selectedObject: BoardObject | null;
+  onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
+  onClearPen: () => void;
+  onUpdateBackground: (newBackground: BoardBackground) => void;
+  onFreeze: () => void;
+}
+
 export default function Toolbar({ 
   onAdd, 
   activeTool,
@@ -186,7 +202,6 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
-      // Clean tags more specifically for relevance
       const cleanTags = query.trim()
         .toLowerCase()
         .replace(/\b(a|an|the|of|in|on|with|some|showing|photo|of)\b/g, '')
@@ -512,7 +527,7 @@ export default function Toolbar({
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input 
-                    placeholder="Search for images (e.g., blue hats, surfboard)..." 
+                    placeholder="Search for images..." 
                     value={imageSearchQuery}
                     onChange={(e) => setImageSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
@@ -524,34 +539,36 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="relative min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4 overflow-hidden">
+              <div className="min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4">
                 {imageSearchResults.length > 0 ? (
-                  <div className="w-full overflow-x-auto pb-4 custom-scrollbar">
-                    <div className="flex gap-4 w-max h-[240px]">
+                  <ScrollArea className="w-full">
+                    <div className="flex gap-4 pb-4">
                       {imageSearchResults.map((url, i) => (
-                        <button 
-                          key={i}
-                          onClick={() => {
-                            onAdd('image', url);
-                            setIsImageDialogOpen(false);
-                            setImageSearchResults([]);
-                            setImageSearchQuery('');
-                          }}
-                          className="relative flex-none w-[320px] h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white"
-                        >
-                          <img 
-                            src={url} 
-                            alt="Search result" 
-                            className="w-full h-full object-cover transition-transform group-hover:scale-105" 
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                            <Check className="text-white w-12 h-12" />
-                          </div>
-                        </button>
+                        <div key={i} className="flex-none w-[320px] h-[240px]">
+                          <button 
+                            onClick={() => {
+                              onAdd('image', url);
+                              setIsImageDialogOpen(false);
+                              setImageSearchResults([]);
+                              setImageSearchQuery('');
+                            }}
+                            className="relative w-full h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white"
+                          >
+                            <img 
+                              src={url} 
+                              alt="Search result" 
+                              className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                              loading="lazy"
+                            />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                              <Check className="text-white w-12 h-12" />
+                            </div>
+                          </button>
+                        </div>
                       ))}
                     </div>
-                  </div>
+                    <ScrollBar orientation="horizontal" />
+                  </ScrollArea>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-[240px] text-muted-foreground">
                     {isSearchingImage ? (
@@ -624,13 +641,13 @@ export default function Toolbar({
               <div className="space-y-4">
                 <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Search className="w-4 h-4 text-primary" />
-                  Google-Style Search
+                  Search Backgrounds
                 </h4>
                 <div className="flex items-center gap-2 w-full">
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
-                      placeholder="e.g., 3 trees in a park, blue sneakers..." 
+                      placeholder="e.g., mountains, stars, patterns..." 
                       value={bgSearchQuery}
                       onChange={(e) => setBgSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
@@ -642,34 +659,36 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="relative border rounded-2xl bg-muted/5 p-4 overflow-hidden min-h-[220px] w-full">
+                <div className="border rounded-2xl bg-muted/5 p-4 min-h-[220px]">
                   {bgSearchResults.length > 0 ? (
-                    <div className="w-full overflow-x-auto pb-4 custom-scrollbar">
-                      <div className="flex gap-4 w-max h-[180px]">
+                    <ScrollArea className="w-full">
+                      <div className="flex gap-4 pb-4">
                         {bgSearchResults.map((url, i) => (
-                          <button 
-                            key={i}
-                            onClick={() => {
-                              onUpdateBackground({ type: 'image', value: url });
-                              setIsBgDialogOpen(false);
-                              setBgSearchResults([]);
-                              setBgSearchQuery('');
-                            }}
-                            className="relative flex-none w-[240px] h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white"
-                          >
-                            <img 
-                              src={url} 
-                              alt="Search result" 
-                              className="w-full h-full object-cover transition-transform group-hover:scale-105" 
-                              loading="lazy"
-                            />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <Check className="text-white w-10 h-10" />
-                            </div>
-                          </button>
+                          <div key={i} className="flex-none w-[240px] h-[180px]">
+                            <button 
+                              onClick={() => {
+                                onUpdateBackground({ type: 'image', value: url });
+                                setIsBgDialogOpen(false);
+                                setBgSearchResults([]);
+                                setBgSearchQuery('');
+                              }}
+                              className="relative w-full h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white"
+                            >
+                              <img 
+                                src={url} 
+                                alt="Search result" 
+                                className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                                loading="lazy"
+                              />
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                <Check className="text-white w-10 h-10" />
+                              </div>
+                            </button>
+                          </div>
                         ))}
                       </div>
-                    </div>
+                      <ScrollBar orientation="horizontal" />
+                    </ScrollArea>
                   ) : (
                     <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground">
                       <Search className="w-12 h-12 mb-3 opacity-10" />
