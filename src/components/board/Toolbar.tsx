@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo } from 'react';
@@ -7,9 +6,7 @@ import {
   Type, 
   Image as ImageIcon, 
   Smile, 
-  Sparkles, 
   Search,
-  X,
   Pencil,
   MousePointer2
 } from 'lucide-react';
@@ -35,9 +32,6 @@ import { ToolType } from './SmartBoard';
 
 interface ToolbarProps {
   onAdd: (type: BoardObjectType, content: string) => void;
-  onToggleAI: () => void;
-  isAIActive: boolean;
-  hasContent: boolean;
   activeTool: ToolType;
   onToolChange: (tool: ToolType) => void;
   penColor: string;
@@ -142,9 +136,6 @@ const BASIC_COLORS = [
 
 export default function Toolbar({ 
   onAdd, 
-  onToggleAI, 
-  isAIActive, 
-  hasContent,
   activeTool,
   onToolChange,
   penColor,
@@ -330,27 +321,6 @@ export default function Toolbar({
               </Dialog>
             </TooltipTrigger>
             <TooltipContent side="right">Add emojis and icons</TooltipContent>
-          </Tooltip>
-
-          <div className="h-px bg-border my-1" />
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={onToggleAI}
-                disabled={!hasContent}
-                className={cn(
-                  toolButtonClass, 
-                  isAIActive ? "bg-accent text-white" : "bg-primary text-white hover:bg-primary/90 disabled:opacity-50"
-                )}
-              >
-                <Sparkles className="w-6 h-6 mb-0.5" />
-                <span className="text-[10px] font-bold uppercase">AI Tool</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {hasContent ? "Get teaching analogies for this board" : "Add board content to use AI assistant"}
-            </TooltipContent>
           </Tooltip>
         </div>
 

@@ -1,11 +1,9 @@
-
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { BoardObject, BoardObjectType } from '@/lib/types';
 import BoardCanvas from './BoardCanvas';
 import Toolbar from './Toolbar';
-import AIAssistantPanel from './AIAssistantPanel';
 import { useToast } from '@/hooks/use-toast';
 
 export type ToolType = 'select' | 'pen';
@@ -13,7 +11,6 @@ export type ToolType = 'select' | 'pen';
 export default function SmartBoard() {
   const [objects, setObjects] = useState<BoardObject[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isAIPanelOpen, setIsAIPanelOpen] = useState(false);
   const [activeTool, setActiveTool] = useState<ToolType>('select');
   const [penColor, setPenColor] = useState('#000000');
   const [penWidth, setPenWidth] = useState(4);
@@ -107,9 +104,6 @@ export default function SmartBoard() {
       
       <Toolbar 
         onAdd={addObject} 
-        onToggleAI={() => setIsAIPanelOpen(!isAIPanelOpen)}
-        isAIActive={isAIPanelOpen}
-        hasContent={objects.length > 0}
         activeTool={activeTool}
         onToolChange={setActiveTool}
         penColor={penColor}
@@ -118,12 +112,6 @@ export default function SmartBoard() {
         onPenWidthChange={setPenWidth}
         selectedObject={selectedObject}
         onUpdateObject={updateObject}
-      />
-
-      <AIAssistantPanel 
-        isOpen={isAIPanelOpen} 
-        onClose={() => setIsAIPanelOpen(false)} 
-        boardObjects={objects} 
       />
     </div>
   );
