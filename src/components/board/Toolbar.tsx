@@ -45,6 +45,7 @@ import {
 import { cn } from '@/lib/utils';
 import { ToolType } from './SmartBoard';
 import { generateBackground } from '@/ai/flows/generate-background-flow';
+import { useToast } from '@/hooks/use-toast';
 
 interface ToolbarProps {
   onAdd: (type: BoardObjectType, content: string) => void;
@@ -172,6 +173,7 @@ export default function Toolbar({
   const [emojiSearch, setEmojiSearch] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bgFileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleImageSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -199,8 +201,17 @@ export default function Toolbar({
       onUpdateBackground({ type: 'image', value: url });
       setIsBgDialogOpen(false);
       setAiPrompt('');
-    } catch (err) {
+      toast({
+        title: "Success",
+        description: "Your AI background has been generated!",
+      });
+    } catch (err: any) {
       console.error(err);
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: err.message || "Something went wrong while generating your background.",
+      });
     } finally {
       setIsAiGenerating(false);
     }
