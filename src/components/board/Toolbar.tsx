@@ -53,7 +53,7 @@ interface ToolbarProps {
 
 const EMOJI_DATA = [
   { 
-    category: 'Smilies', 
+    category: 'Smileys & Emotion', 
     items: [
       { char: '😀', keywords: 'smile happy grin' }, { char: '😃', keywords: 'smile happy big' },
       { char: '😄', keywords: 'smile happy joy' }, { char: '😁', keywords: 'grin beam' },
@@ -100,39 +100,204 @@ const EMOJI_DATA = [
       { char: '🤠', keywords: 'cowboy' }, { char: '😈', keywords: 'smiling devil' },
       { char: '👿', keywords: 'angry devil' }, { char: '👹', keywords: 'ogre' },
       { char: '👺', keywords: 'goblin' }, { char: '🤡', keywords: 'clown' },
-      { char: '💩', keywords: 'poop' }, { char: 'ghost', keywords: 'ghost' },
+      { char: '💩', keywords: 'poop' }, { char: '👻', keywords: 'ghost' },
       { char: '💀', keywords: 'skull' }, { char: '👽', keywords: 'alien' },
       { char: '👾', keywords: 'alien monster' }, { char: '🤖', keywords: 'robot' },
-      { char: '🎃', keywords: 'pumpkin jack' }
+      { char: '🎃', keywords: 'pumpkin jack' }, { char: '😺', keywords: 'cat smile' },
+      { char: '😸', keywords: 'cat grin' }, { char: '😻', keywords: 'cat heart' }
     ] 
+  },
+  {
+    category: 'Animals & Nature',
+    items: [
+      { char: '🐶', keywords: 'dog' }, { char: '🐱', keywords: 'cat' },
+      { char: '🐭', keywords: 'mouse' }, { char: '🐹', keywords: 'hamster' },
+      { char: '🐰', keywords: 'rabbit' }, { char: '🦊', keywords: 'fox' },
+      { char: '🐻', keywords: 'bear' }, { char: '🐼', keywords: 'panda' },
+      { char: '🐨', keywords: 'koala' }, { char: '🐯', keywords: 'tiger' },
+      { char: '🦁', keywords: 'lion' }, { char: '🐮', keywords: 'cow' },
+      { char: '🐷', keywords: 'pig' }, { char: '🐸', keywords: 'frog' },
+      { char: '🐵', keywords: 'monkey' }, { char: '🐔', keywords: 'chicken' },
+      { char: '🐧', keywords: 'penguin' }, { char: '🐦', keywords: 'bird' },
+      { char: '🐤', keywords: 'chick' }, { char: '🦆', keywords: 'duck' },
+      { char: '🦅', keywords: 'eagle' }, { char: '🦉', keywords: 'owl' },
+      { char: '🦇', keywords: 'bat' }, { char: '🐺', keywords: 'wolf' },
+      { char: '🐗', keywords: 'boar' }, { char: '🐴', keywords: 'horse' },
+      { char: '🦄', keywords: 'unicorn' }, { char: '🐝', keywords: 'bee insect' },
+      { char: '🐛', keywords: 'bug caterpillar' }, { char: '🦋', keywords: 'butterfly' },
+      { char: '🐌', keywords: 'snail' }, { char: '🐞', keywords: 'ladybug' },
+      { char: '🐜', keywords: 'ant' }, { char: '🦗', keywords: 'cricket' },
+      { char: '🕷', keywords: 'spider' }, { char: '🕸', keywords: 'web' },
+      { char: '🦂', keywords: 'scorpion' }, { char: '🦟', keywords: 'mosquito' },
+      { char: '🐢', keywords: 'turtle' }, { char: '🐍', keywords: 'snake' },
+      { char: '🦎', keywords: 'lizard' }, { char: '🦖', keywords: 't-rex dino' },
+      { char: '🦕', keywords: 'sauropod dino' }, { char: '🐙', keywords: 'octopus' },
+      { char: '🦑', keywords: 'squid' }, { char: '🦐', keywords: 'shrimp' },
+      { char: '🦞', keywords: 'lobster' }, { char: '🦀', keywords: 'crab' },
+      { char: '🐡', keywords: 'blowfish' }, { char: '🐠', keywords: 'tropical fish' },
+      { char: '🐟', keywords: 'fish' }, { char: '🐬', keywords: 'dolphin' },
+      { char: '🐳', keywords: 'whale' }, { char: '🐋', keywords: 'whale' },
+      { char: '🦈', keywords: 'shark' }, { char: '🐊', keywords: 'crocodile' },
+      { char: '🐅', keywords: 'tiger' }, { char: '🐆', keywords: 'leopard' },
+      { char: '🦓', keywords: 'zebra' }, { char: '🦍', keywords: 'gorilla' },
+      { char: '🐘', keywords: 'elephant' }, { char: '🦏', keywords: 'rhino' },
+      { char: '🐪', keywords: 'camel' }, { char: '🦒', keywords: 'giraffe' },
+      { char: '🦘', keywords: 'kangaroo' }, { char: '🐃', keywords: 'water buffalo' },
+      { char: '🐄', keywords: 'cow' }, { char: '🐎', keywords: 'horse' },
+      { char: '🐖', keywords: 'pig' }, { char: '🐏', keywords: 'ram' },
+      { char: '🐑', keywords: 'sheep' }, { char: '🐐', keywords: 'goat' },
+      { char: '🦌', keywords: 'deer' }, { char: '🐕', keywords: 'dog' },
+      { char: '🐩', keywords: 'poodle' }, { char: '🐈', keywords: 'cat' },
+      { char: '🐓', keywords: 'rooster' }, { char: '🦃', keywords: 'turkey' },
+      { char: '🕊', keywords: 'dove' }, { char: '🐇', keywords: 'rabbit' },
+      { char: '🐁', keywords: 'mouse' }, { char: '🐀', keywords: 'rat' },
+      { char: '🐿', keywords: 'chipmunk' }, { char: '🦔', keywords: 'hedgehog' },
+      { char: '🐾', keywords: 'paw' }, { char: '🐉', keywords: 'dragon' },
+      { char: '🌵', keywords: 'cactus' }, { char: '🎄', keywords: 'christmas tree' },
+      { char: '🌲', keywords: 'evergreen' }, { char: '🌳', keywords: 'deciduous' },
+      { char: '🌴', keywords: 'palm' }, { char: '🌱', keywords: 'seedling' },
+      { char: '🌿', keywords: 'herb' }, { char: '☘️', keywords: 'shamrock' },
+      { char: '🍀', keywords: 'clover' }, { char: '🎍', keywords: 'bamboo' },
+      { char: '🍃', keywords: 'leaves' }, { char: '🍂', keywords: 'fallen leaf' },
+      { char: '🍁', keywords: 'maple' }, { char: '🍄', keywords: 'mushroom' },
+      { char: '🐚', keywords: 'shell' }, { char: '🌎', keywords: 'earth america' },
+      { char: '🌍', keywords: 'earth africa' }, { char: '🌏', keywords: 'earth asia' },
+      { char: '🌕', keywords: 'moon' }, { char: '🌑', keywords: 'new moon' },
+      { char: '🌙', keywords: 'crescent moon' }, { char: '☀️', keywords: 'sun' },
+      { char: '⭐', keywords: 'star' }, { char: '☁️', keywords: 'cloud' },
+      { char: '⛅', keywords: 'cloud sun' }, { char: '⛈️', keywords: 'thunder' },
+      { char: '🌤️', keywords: 'sunny' }, { char: '❄️', keywords: 'snow' },
+      { char: '🔥', keywords: 'fire' }, { char: '💧', keywords: 'water drop' },
+      { char: '🌊', keywords: 'wave' }
+    ]
   },
   { 
-    category: 'Education', 
+    category: 'Education & Office', 
     items: [
-      { char: '📚', keywords: 'books library' }, { char: '📖', keywords: 'book open' },
+      { char: '📚', keywords: 'books library education' }, { char: '📖', keywords: 'book open read' },
       { char: '📓', keywords: 'notebook' }, { char: '📒', keywords: 'ledger' },
       { char: '📃', keywords: 'page curl' }, { char: '📜', keywords: 'scroll' },
-      { char: '📄', keywords: 'page' }, { char: '📝', keywords: 'memo' },
+      { char: '📄', keywords: 'page' }, { char: '📝', keywords: 'memo write' },
       { char: '📁', keywords: 'folder' }, { char: '📂', keywords: 'folder open' },
       { char: '📅', keywords: 'calendar' }, { char: '📆', keywords: 'calendar tear' },
-      { char: '📈', keywords: 'chart up' }, { char: '📉', keywords: 'chart down' },
-      { char: '📊', keywords: 'bar chart' }, { char: '📋', keywords: 'clipboard' },
-      { char: '📌', keywords: 'pushpin' }, { char: '📍', keywords: 'round pin' },
-      { char: '📎', keywords: 'paperclip' }, { char: '📏', keywords: 'ruler' },
-      { char: '📐', keywords: 'triangle ruler' }, { char: '✂️', keywords: 'scissors' },
+      { char: '📈', keywords: 'chart up growth' }, { char: '📉', keywords: 'chart down' },
+      { char: '📊', keywords: 'bar chart data' }, { char: '📋', keywords: 'clipboard' },
+      { char: '📌', keywords: 'pushpin' }, { char: '📍', keywords: 'round pin map' },
+      { char: '📎', keywords: 'paperclip' }, { char: '📏', keywords: 'ruler measure' },
+      { char: '📐', keywords: 'triangle ruler geometry' }, { char: '✂️', keywords: 'scissors' },
       { char: '🖊', keywords: 'pen' }, { char: '🖋', keywords: 'fountain pen' },
-      { char: '✒️', keywords: 'black nib' }, { char: '🖌', keywords: 'paintbrush' },
-      { char: '🖍', keywords: 'crayon' }, { char: '🔍', keywords: 'magnifying glass' },
-      { char: '🔬', keywords: 'microscope' }, { char: '🔭', keywords: 'telescope' },
-      { char: '📡', keywords: 'satellite' }, { char: '💡', keywords: 'light bulb idea' },
-      { char: '🎓', keywords: 'graduation cap' }, { char: '🏫', keywords: 'school' },
-      { char: '🏛', keywords: 'classical building' }, { char: '🧪', keywords: 'test tube chemistry' },
-      { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
-      { char: '💻', keywords: 'laptop' }, { char: '🖥', keywords: 'desktop' },
+      { char: '✒️', keywords: 'black nib' }, { char: '🖌', keywords: 'paintbrush art' },
+      { char: '🖍', keywords: 'crayon' }, { char: '🔍', keywords: 'magnifying glass search' },
+      { char: '🔬', keywords: 'microscope science' }, { char: '🔭', keywords: 'telescope space' },
+      { char: '📡', keywords: 'satellite antenna' }, { char: '💡', keywords: 'light bulb idea' },
+      { char: '🎓', keywords: 'graduation cap degree' }, { char: '🏫', keywords: 'school building' },
+      { char: '🏛', keywords: 'classical building museum' }, { char: '🧪', keywords: 'test tube chemistry science' },
+      { char: '🧬', keywords: 'dna biology' }, { char: '🧠', keywords: 'brain mind' },
+      { char: '💻', keywords: 'laptop computer' }, { char: '🖥', keywords: 'desktop' },
       { char: '🖨', keywords: 'printer' }, { char: '⌨️', keyboard: 'keyboard' },
-      { char: '🖱', keywords: 'computer mouse' }
+      { char: '🖱', keywords: 'computer mouse' }, { char: '🎒', keywords: 'backpack school' },
+      { char: '🎓', keywords: 'graduation cap' }, { char: '🏅', keywords: 'medal gold' }
     ] 
   },
+  {
+    category: 'Food & Drink',
+    items: [
+      { char: '🍎', keywords: 'apple' }, { char: '🍐', keywords: 'pear' },
+      { char: '🍊', keywords: 'orange' }, { char: '🍋', keywords: 'lemon' },
+      { char: '🍌', keywords: 'banana' }, { char: '🍉', keywords: 'watermelon' },
+      { char: '🍇', keywords: 'grapes' }, { char: '🍓', keywords: 'strawberry' },
+      { char: '🍈', keywords: 'melon' }, { char: '🍒', keywords: 'cherries' },
+      { char: '🍑', keywords: 'peach' }, { char: '🍍', keywords: 'pineapple' },
+      { char: '🥥', keywords: 'coconut' }, { char: '🥝', keywords: 'kiwi' },
+      { char: '🍅', keywords: 'tomato' }, { char: '🥑', keywords: 'avocado' },
+      { char: '🍆', keywords: 'eggplant' }, { char: '🥔', keywords: 'potato' },
+      { char: '🥕', keywords: 'carrot' }, { char: '🌽', keywords: 'corn' },
+      { char: '🥦', keywords: 'broccoli' }, { char: '🍄', keywords: 'mushroom' },
+      { char: '🥜', keywords: 'peanuts' }, { char: '🍞', keywords: 'bread' },
+      { char: '🥐', keywords: 'croissant' }, { char: '🥖', keywords: 'baguette' },
+      { char: '🥨', keywords: 'pretzel' }, { char: '🧀', keywords: 'cheese' },
+      { char: '🥚', keywords: 'egg' }, { char: '🥓', keywords: 'bacon' },
+      { char: '🥩', keywords: 'steak' }, { char: '🍗', keywords: 'poultry leg' },
+      { char: '🍔', keywords: 'hamburger' }, { char: '🍟', keywords: 'fries' },
+      { char: '🍕', keywords: 'pizza' }, { char: '🌭', keywords: 'hotdog' },
+      { char: '🌮', keywords: 'taco' }, { char: '🌯', keywords: 'burrito' },
+      { char: '🥗', keywords: 'salad' }, { char: '🍿', keywords: 'popcorn' },
+      { char: '🍜', keywords: 'noodles' }, { char: '🍣', keywords: 'sushi' },
+      { char: '🍦', keywords: 'ice cream' }, { char: '🍩', keywords: 'donut' },
+      { char: '🍪', keywords: 'cookie' }, { char: '🎂', keywords: 'cake' },
+      { char: '🍫', keywords: 'chocolate' }, { char: '🍬', keywords: 'candy' },
+      { char: '🥤', keywords: 'soda drink' }, { char: '🧃', keywords: 'juice box' },
+      { char: '🍵', keywords: 'tea' }, { char: '☕', keywords: 'coffee' },
+      { char: '🥛', keywords: 'milk' }
+    ]
+  },
+  {
+    category: 'Activities & Sports',
+    items: [
+      { char: '⚽', keywords: 'soccer ball' }, { char: '🏀', keywords: 'basketball' },
+      { char: '🏈', keywords: 'football' }, { char: '⚾', keywords: 'baseball' },
+      { char: '🎾', keywords: 'tennis' }, { char: '🏐', keywords: 'volleyball' },
+      { char: '🏉', keywords: 'rugby' }, { char: '🎱', keywords: 'billiards pool' },
+      { char: '🏓', keywords: 'ping pong' }, { char: '🏸', keywords: 'badminton' },
+      { char: '🥅', keywords: 'goal net' }, { char: '🏒', keywords: 'ice hockey' },
+      { char: '⛳', keywords: 'golf' }, { char: '🏹', keywords: 'archery' },
+      { char: '🎣', keywords: 'fishing' }, { char: '🥊', keywords: 'boxing' },
+      { char: '🥋', keywords: 'martial arts' }, { char: '🛹', keywords: 'skateboard' },
+      { char: '⛸', keywords: 'ice skate' }, { char: '🚴', keywords: 'bicycle' },
+      { char: '🏎', keywords: 'race car' }, { char: '🏆', keywords: 'trophy winner' },
+      { char: '🏅', keywords: 'medal' }, { char: '🥇', keywords: 'gold medal' },
+      { char: '🥈', keywords: 'silver medal' }, { char: '🥉', keywords: 'bronze medal' },
+      { char: '🎨', keywords: 'artist palette paint' }, { char: '🎭', keywords: 'performing arts theater' },
+      { char: '🎬', keywords: 'clapper board movie' }, { char: '🎤', keywords: 'microphone sing' },
+      { char: '🎧', keywords: 'headphones music' }, { char: '🎸', keywords: 'guitar' },
+      { char: '🎹', keywords: 'piano' }, { char: '🎻', keywords: 'violin' },
+      { char: '🎺', keywords: 'trumpet' }, { char: '🎷', keywords: 'saxophone' },
+      { char: '🥁', keywords: 'drum' }, { char: '🎮', keywords: 'video game' },
+      { char: '🧩', keywords: 'puzzle' }, { char: '♟️', keywords: 'chess' }
+    ]
+  },
+  {
+    category: 'Travel & Places',
+    items: [
+      { char: '🚗', keywords: 'car' }, { char: '🚕', keywords: 'taxi' },
+      { char: '🚌', keywords: 'bus' }, { char: '🚒', keywords: 'fire engine' },
+      { char: '🚑', keywords: 'ambulance' }, { char: '🚓', keywords: 'police car' },
+      { char: '🚲', keywords: 'bicycle' }, { char: '🛴', keywords: 'scooter' },
+      { char: '🚂', keywords: 'locomotive train' }, { char: '✈️', keywords: 'airplane' },
+      { char: '🚀', keywords: 'rocket' }, { char: '🚁', keywords: 'helicopter' },
+      { char: '🚢', keywords: 'ship' }, { char: '⛵', keywords: 'sailboat' },
+      { char: '🗺️', keywords: 'map' }, { char: '🧭', keywords: 'compass' },
+      { char: '🏔️', keywords: 'mountain snow' }, { char: '🌋', keywords: 'volcano' },
+      { char: '🏖️', keywords: 'beach' }, { char: '🏝️', keywords: 'island' },
+      { char: '🏜️', keywords: 'desert' }, { char: '🏟️', keywords: 'stadium' },
+      { char: '🏛️', keywords: 'museum monument' }, { char: '🏗️', keywords: 'construction' },
+      { char: '🏘️', keywords: 'houses' }, { char: '🏙️', keywords: 'city' },
+      { char: '🎡', keywords: 'ferris wheel' }, { char: '🎢', keywords: 'roller coaster' }
+    ]
+  },
+  {
+    category: 'Symbols',
+    items: [
+      { char: '❤️', keywords: 'heart love red' }, { char: '🧡', keywords: 'heart orange' },
+      { char: '💛', keywords: 'heart yellow' }, { char: '💚', keywords: 'heart green' },
+      { char: '💙', keywords: 'heart blue' }, { char: '💜', keywords: 'heart purple' },
+      { char: '🖤', keywords: 'heart black' }, { char: '🤍', keywords: 'heart white' },
+      { char: '💔', keywords: 'broken heart' }, { char: '✨', keywords: 'sparkles' },
+      { char: '💥', keywords: 'collision explosion' }, { char: '💢', keywords: 'anger' },
+      { char: '💤', keywords: 'sleeping' }, { char: '🔔', keywords: 'bell alert' },
+      { char: '📣', keywords: 'megaphone' }, { char: '📢', keywords: 'loudspeaker' },
+      { char: '🛑', keywords: 'stop sign' }, { char: '⚠️', keywords: 'warning' },
+      { char: '⛔', keywords: 'no entry' }, { char: '🚫', keywords: 'prohibited' },
+      { char: '✅', keywords: 'check mark green' }, { char: '❌', keywords: 'cross mark x' },
+      { char: '➕', keywords: 'plus math' }, { char: '➖', keywords: 'minus' },
+      { char: '✖️', keywords: 'multiply' }, { char: '➗', keywords: 'divide' },
+      { char: '❓', keywords: 'question mark' }, { char: '❔', keywords: 'white question' },
+      { char: '❗', keywords: 'exclamation' }, { char: '❕', keywords: 'white exclamation' },
+      { char: '💯', keywords: 'hundred points score' }, { char: '🏁', keywords: 'checkered flag' },
+      { char: '🚩', keywords: 'triangular flag' }, { char: '🏳️', keywords: 'white flag' },
+      { char: '🏴', keywords: 'black flag' }
+    ]
+  }
 ];
 
 const BASIC_COLORS = [
@@ -346,7 +511,7 @@ export default function Toolbar({
                     <span className="text-[10px] font-bold uppercase">Emoji</span>
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-[450px] p-0 overflow-hidden">
+                <DialogContent className="sm:max-w-xl p-0 overflow-hidden">
                   <div className="p-4 border-b bg-muted/30">
                     <DialogHeader className="mb-4">
                       <DialogTitle className="flex items-center gap-2">
@@ -357,19 +522,22 @@ export default function Toolbar({
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input 
-                        placeholder="Search emojis..." 
+                        placeholder="Search hundreds of emojis (e.g., 'science', 'math', 'smile')..." 
                         className="pl-10 h-11"
                         value={emojiSearch}
                         onChange={(e) => setEmojiSearch(e.target.value)}
                       />
                     </div>
                   </div>
-                  <ScrollArea className="h-[400px]">
-                    <div className="p-4 space-y-6">
+                  <ScrollArea className="h-[450px]">
+                    <div className="p-4 space-y-8">
                       {filteredEmojiCategories.map((category) => (
                         <div key={category.category}>
-                          <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">{category.category}</h4>
-                          <div className="grid grid-cols-7 gap-1">
+                          <h4 className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+                            <span className="w-8 h-px bg-border"></span>
+                            {category.category}
+                          </h4>
+                          <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
                             {category.items.map((item) => (
                               <button
                                 key={item.char}
@@ -378,7 +546,8 @@ export default function Toolbar({
                                   setIsEmojiDialogOpen(false);
                                   setEmojiSearch('');
                                 }}
-                                className="text-2xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 rounded-xl"
+                                className="text-3xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 hover:scale-110 active:scale-95 transition-all rounded-xl"
+                                title={item.keywords}
                               >
                                 {item.char}
                               </button>
@@ -386,6 +555,11 @@ export default function Toolbar({
                           </div>
                         </div>
                       ))}
+                      {filteredEmojiCategories.length === 0 && (
+                        <div className="text-center py-20">
+                          <p className="text-muted-foreground">No emojis found matching "{emojiSearch}"</p>
+                        </div>
+                      )}
                     </div>
                   </ScrollArea>
                 </DialogContent>
@@ -400,21 +574,21 @@ export default function Toolbar({
           <div className="w-[160px] bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
             <div className="space-y-3">
               {activeTool === 'pen' && (
-                <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Thickness</p>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Thickness</p>
                   <Slider
                     value={[penWidth]}
                     min={1}
                     max={20}
                     step={1}
                     onValueChange={(v) => onPenWidthChange(v[0])}
-                    className="w-full h-6"
+                    className="w-full"
                   />
                 </div>
               )}
               
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">
                   {selectedObject?.type === 'text' ? 'Text Color' : 'Color'}
                 </p>
                 <div className="flex flex-row gap-2 justify-between">
@@ -423,8 +597,8 @@ export default function Toolbar({
                       key={color.value}
                       onClick={() => handleColorSelect(color.value)}
                       className={cn(
-                        "w-6 h-6 rounded-full border border-border shadow-inner transition-transform hover:scale-110",
-                        (selectedObject?.color || penColor) === color.value ? "ring-2 ring-primary ring-offset-1 scale-110" : ""
+                        "w-6 h-6 rounded-full border border-border shadow-inner transition-all hover:scale-110",
+                        (selectedObject?.color || penColor) === color.value ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
                       )}
                       style={{ backgroundColor: color.value }}
                       title={color.name}
