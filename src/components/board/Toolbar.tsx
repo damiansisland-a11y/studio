@@ -165,8 +165,6 @@ export default function Toolbar({
   onFreeze
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
-  const [bgImageUrl, setBgImageUrl] = useState('');
-  const [aiPrompt, setAiPrompt] = useState('');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [isEmojiDialogOpen, setIsEmojiDialogOpen] = useState(false);
@@ -180,9 +178,9 @@ export default function Toolbar({
   const [bgSearchQuery, setBgSearchQuery] = useState('');
   const [bgSearchResults, setBgSearchResults] = useState<string[]>([]);
   const [isSearchingBg, setIsSearchingBg] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const bgFileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleImageSubmit = (e: React.FormEvent) => {
@@ -202,6 +200,7 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
+      // Mocked high-quality image search results using LoremFlickr with specific keywords
       const cleanTags = query.trim()
         .toLowerCase()
         .replace(/\b(a|an|the|of|in|on|with|some|showing|photo|of)\b/g, '')
@@ -539,10 +538,10 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4 overflow-hidden">
+              <div className="min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4 overflow-hidden relative">
                 {imageSearchResults.length > 0 ? (
-                  <ScrollArea className="w-full whitespace-nowrap">
-                    <div className="flex w-max gap-4 pb-4">
+                  <ScrollArea className="w-full">
+                    <div className="flex flex-row gap-4 pb-4 w-max">
                       {imageSearchResults.map((url, i) => (
                         <div key={i} className="w-[320px] h-[240px] shrink-0">
                           <button 
@@ -567,10 +566,10 @@ export default function Toolbar({
                         </div>
                       ))}
                     </div>
-                    <ScrollBar orientation="horizontal" />
+                    <ScrollBar orientation="horizontal" className="z-50" />
                   </ScrollArea>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-[240px] text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center h-[240px] text-muted-foreground w-full">
                     {isSearchingImage ? (
                       <Loader2 className="w-12 h-12 animate-spin opacity-20" />
                     ) : (
@@ -659,10 +658,10 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="border rounded-2xl bg-muted/5 p-4 min-h-[220px] overflow-hidden">
+                <div className="border rounded-2xl bg-muted/5 p-4 min-h-[220px] overflow-hidden relative">
                   {bgSearchResults.length > 0 ? (
-                    <ScrollArea className="w-full whitespace-nowrap">
-                      <div className="flex w-max gap-4 pb-4">
+                    <ScrollArea className="w-full">
+                      <div className="flex flex-row gap-4 pb-4 w-max">
                         {bgSearchResults.map((url, i) => (
                           <div key={i} className="w-[240px] h-[180px] shrink-0">
                             <button 
@@ -687,10 +686,10 @@ export default function Toolbar({
                           </div>
                         ))}
                       </div>
-                      <ScrollBar orientation="horizontal" />
+                      <ScrollBar orientation="horizontal" className="z-50" />
                     </ScrollArea>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground">
+                    <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground w-full">
                       <Search className="w-12 h-12 mb-3 opacity-10" />
                       <p className="text-sm">Find the perfect background for your lesson</p>
                     </div>
