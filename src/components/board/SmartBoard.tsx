@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
@@ -199,18 +198,17 @@ export default function SmartBoard() {
     if (!canvasRef.current) return;
     
     try {
-      // Hide handles and selections before capture
+      // Temporarily hide selection handles by clearing selectedId
+      const currentSelected = selectedId;
+      setSelectedId(null);
+      
+      // Wait a frame for the UI to update
+      await new Promise(r => requestAnimationFrame(r));
+
       const dataUrl = await toPng(canvasRef.current, {
         backgroundColor: background.type === 'color' ? background.value : '#ffffff',
-        filter: (node) => {
-          // Filter out selection handles and toolbar overlays if they are children
-          if (node instanceof HTMLElement) {
-            return !node.classList.contains('object-handle') && 
-                   !node.classList.contains('rotation-handle') &&
-                   !node.classList.contains('absolute') || node.classList.contains('canvas-container');
-          }
-          return true;
-        }
+        cacheBust: true,
+        pixelRatio: 2, // Higher quality capture
       });
 
       recordAction({ objects, background });
@@ -227,10 +225,10 @@ export default function SmartBoard() {
       toast({
         variant: "destructive",
         title: "Freeze Failed",
-        description: "Could not capture the board content.",
+        description: "Could not capture the board content. Ensure all images are fully loaded.",
       });
     }
-  }, [objects, background, recordAction, toast]);
+  }, [objects, background, selectedId, recordAction, toast]);
 
   return (
     <div className="flex h-full w-full">

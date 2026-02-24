@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -303,6 +302,7 @@ export default function DraggableObject({
               src={object.content}
               alt="User content"
               className="w-full h-full object-contain"
+              crossOrigin="anonymous"
             />
           </div>
         )}

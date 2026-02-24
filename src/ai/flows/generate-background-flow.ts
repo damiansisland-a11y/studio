@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A background generation AI flow for the smartboard.
@@ -13,15 +12,26 @@ const GenerateBackgroundInputSchema = z.object({
   prompt: z.string().describe('The description of the background to generate.'),
 });
 
-export async function generateBackground(input: { prompt: string }): Promise<string> {
-  const { media } = await ai.generate({
-    model: 'googleai/imagen-4.0-fast-generate-001',
-    prompt: `A professional, clean, educational background for a classroom smartboard. Topic: ${input.prompt}. Ensure high quality and appropriate for school.`,
-  });
+const generateBackgroundFlow = ai.defineFlow(
+  {
+    name: 'generateBackgroundFlow',
+    inputSchema: GenerateBackgroundInputSchema,
+    outputSchema: z.string().describe('The data URI of the generated background image.'),
+  },
+  async (input) => {
+    const { media } = await ai.generate({
+      model: 'googleai/imagen-4.0-fast-generate-001',
+      prompt: `A professional, clean, educational background for a classroom smartboard. Topic: ${input.prompt}. High quality, appropriate for a school setting.`,
+    });
 
-  if (!media?.url) {
-    throw new Error('Failed to generate image');
+    if (!media?.url) {
+      throw new Error('Failed to generate image');
+    }
+
+    return media.url;
   }
+);
 
-  return media.url;
+export async function generateBackground(input: { prompt: string }): Promise<string> {
+  return generateBackgroundFlow(input);
 }
