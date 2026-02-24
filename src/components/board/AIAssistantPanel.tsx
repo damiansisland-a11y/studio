@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
 import { BoardObject } from '@/lib/types';
 import { aiPoweredExplanationAssistant, AIPoweredExplanationAssistantOutput } from '@/ai/flows/ai-powered-explanation-assistant';
-import { X, Sparkles, Loader2, Lightbulb, Info } from 'lucide-react';
+import { X, Sparkles, Loader2, Lightbulb, Info, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -70,6 +71,18 @@ export default function AIAssistantPanel({ isOpen, onClose, boardObjects }: AIPa
 
       <ScrollArea className="flex-1">
         <div className="p-6 space-y-6">
+          {!result && !loading && (
+            <div className="p-4 bg-muted/50 rounded-2xl border border-border">
+              <div className="flex items-center gap-2 mb-2 text-primary">
+                <HelpCircle className="w-5 h-5" />
+                <h4 className="font-bold">What is this?</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                This tool analyzes your board content and generates creative analogies or simple explanations to help your students understand complex topics.
+              </p>
+            </div>
+          )}
+
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
@@ -93,7 +106,7 @@ export default function AIAssistantPanel({ isOpen, onClose, boardObjects }: AIPa
                   
                   <div className="flex items-center gap-2 text-xs text-muted-foreground px-2">
                     <Info className="w-4 h-4" />
-                    <span>AI-generated suggestions based on your lesson content.</span>
+                    <span>AI-generated suggestion based on current board elements.</span>
                   </div>
                 </>
               ) : (
@@ -104,7 +117,7 @@ export default function AIAssistantPanel({ isOpen, onClose, boardObjects }: AIPa
             </div>
           ) : (
             <div className="text-center py-20">
-              <p className="text-muted-foreground">No analysis available.</p>
+              <p className="text-muted-foreground">Ready to analyze your lesson content.</p>
             </div>
           )}
         </div>
@@ -113,10 +126,10 @@ export default function AIAssistantPanel({ isOpen, onClose, boardObjects }: AIPa
       <div className="p-6 border-t border-border bg-muted/30">
         <button 
           onClick={generateAIContent}
-          disabled={loading}
-          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50"
+          disabled={loading || boardObjects.length === 0}
+          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-primary/20"
         >
-          Refresh Suggestion
+          {result ? "Refresh Suggestion" : "Analyze Board Content"}
         </button>
       </div>
     </div>
