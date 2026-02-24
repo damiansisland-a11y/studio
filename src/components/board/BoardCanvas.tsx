@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import { BoardObject } from '@/lib/types';
 import DraggableObject from './DraggableObject';
 import { ToolType } from './SmartBoard';
@@ -16,7 +16,7 @@ interface BoardCanvasProps {
   onUpdate: (id: string, updates: Partial<BoardObject>) => void;
   onCommit: () => void;
   onRemove: (id: string) => void;
-  onAddPath: (pathData: string, bounds: { x: number; y: number; width: number; height: number }) => void;
+  onAddStroke: (pathData: string) => void;
 }
 
 export default function BoardCanvas({
@@ -29,7 +29,7 @@ export default function BoardCanvas({
   onUpdate,
   onCommit,
   onRemove,
-  onAddPath,
+  onAddStroke,
 }: BoardCanvasProps) {
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentPath, setCurrentPath] = useState<string>('');
@@ -75,26 +75,7 @@ export default function BoardCanvas({
       return;
     }
 
-    // Calculate bounding box for the path
-    const xs = points.current.map(p => p.x);
-    const ys = points.current.map(p => p.y);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
-
-    const padding = penWidth;
-    const x = minX - padding;
-    const y = minY - padding;
-    const width = (maxX - minX) + (padding * 2);
-    const height = (maxY - minY) + (padding * 2);
-
-    // Normalize path data relative to its new bounding box
-    const normalizedPath = points.current
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x - x} ${p.y - y}`)
-      .join(' ');
-
-    onAddPath(normalizedPath, { x, y, width, height });
+    onAddStroke(currentPath);
     setCurrentPath('');
     points.current = [];
   };

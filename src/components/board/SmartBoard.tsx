@@ -10,13 +10,14 @@ import { useToast } from '@/hooks/use-toast';
 
 export type ToolType = 'select' | 'pen' | 'text' | 'emoji' | 'image';
 
-// Define strict layer boundaries for each content type
 const LAYER_Z_INDEX_BASE: Record<BoardObjectType, number> = {
   image: 1000, // Layer 1: Back
   emoji: 2000, // Layer 2: Mid-Back
   text: 3000,  // Layer 3: Mid-Front
   path: 4000,  // Layer 4: Front
 };
+
+const PEN_LAYER_ID = 'pen-layer';
 
 export default function SmartBoard() {
   const [objects, setObjects] = useState<BoardObject[]>([]);
@@ -27,7 +28,6 @@ export default function SmartBoard() {
   const [penColor, setPenColor] = useState('#000000');
   const [penWidth, setPenWidth] = useState(4);
   
-  // Track independent z-index counters for each layer
   const nextZIndices = useRef<Record<BoardObjectType, number>>({
     image: 1,
     emoji: 1,
@@ -88,7 +88,6 @@ export default function SmartBoard() {
       fontSize = 84; 
     }
 
-    // Assign z-index based on the specific layer for this type
     const zIndex = LAYER_Z_INDEX_BASE[type] + (nextZIndices.current[type]++);
 
     const newObject: BoardObject = {
@@ -102,7 +101,7 @@ export default function SmartBoard() {
       rotation: 0,
       fontSize,
       zIndex,
-      color: extra?.color || (type === 'text' || type === 'path' ? penColor : undefined),
+      color: extra?.color || (type === 'text' ? penColor : undefined),
       strokeWidth: extra?.strokeWidth || penWidth,
       ...extra
     };
@@ -110,7 +109,6 @@ export default function SmartBoard() {
     setObjects((prev) => [...prev, newObject]);
     setSelectedId(id);
     
-    // Switch to the relevant layer tool for immediate interaction
     if (type !== 'path') {
       setActiveTool(type as ToolType);
     }
@@ -137,11 +135,55 @@ export default function SmartBoard() {
       const target = prev.find(o => o.id === id);
       if (!target) return prev;
       
-      // Update the z-index within the specific layer range
       const newZ = LAYER_Z_INDEX_BASE[target.type] + (nextZIndices.current[target.type]++);
       return prev.map((obj) => (obj.id === id ? { ...obj, zIndex: newZ } : obj));
     });
   }, []);
+
+  const onAddStroke = useCallback((pathData: string) => {
+    recordAction(objects);
+    
+    setObjects(prev => {
+      const existingIndex = prev.findIndex(o => o.id === PEN_LAYER_ID);
+      const newStroke = { path: pathData, color: penColor, strokeWidth: penWidth };
+      
+      if (existingIndex > -1) {
+        const existing = prev[existingIndex];
+        let strokes = [];
+        try {
+          strokes = JSON.parse(existing.content);
+        } catch (e) {
+          strokes = [];
+        }
+        
+        const updated = {
+          ...existing,
+          content: JSON.stringify([...strokes, newStroke])
+        };
+        const next = [...prev];
+        next[existingIndex] = updated;
+        return next;
+      } else {
+        const newLayer: BoardObject = {
+          id: PEN_LAYER_ID,
+          type: 'path',
+          content: JSON.stringify([newStroke]),
+          x: 0,
+          y: 0,
+          width: 5000,
+          height: 5000,
+          rotation: 0,
+          zIndex: LAYER_Z_INDEX_BASE.path,
+        };
+        return [...prev, newLayer];
+      }
+    });
+  }, [objects, penColor, penWidth, recordAction]);
+
+  const clearPenLayer = useCallback(() => {
+    recordAction(objects);
+    setObjects(prev => prev.filter(o => o.id !== PEN_LAYER_ID));
+  }, [objects, recordAction]);
 
   return (
     <div className="flex h-full w-full">
@@ -158,11 +200,15 @@ export default function SmartBoard() {
           }
 
           if (activeTool === 'select') {
-            setSelectedId(id);
-            bringToFront(id);
+            const obj = objects.find(o => o.id === id);
+            if (obj && obj.type !== 'path') {
+              setSelectedId(id);
+              bringToFront(id);
+            } else {
+              setSelectedId(null);
+            }
           } else if (activeTool === 'text' || activeTool === 'emoji' || activeTool === 'image') {
             const obj = objects.find(o => o.id === id);
-            // Only allow selection if the object matches the current "layer tool"
             if (obj && obj.type === activeTool) {
               setSelectedId(id);
               bringToFront(id);
@@ -170,18 +216,11 @@ export default function SmartBoard() {
               setSelectedId(null);
             }
           }
-          // In 'pen' mode, clicking objects does not trigger selection
         }}
         onUpdate={updateObject}
         onCommit={commitUpdate}
         onRemove={removeObject}
-        onAddPath={(pathData, bounds) => {
-          addObject('path', pathData, {
-            ...bounds,
-            color: penColor,
-            strokeWidth: penWidth
-          });
-        }}
+        onAddStroke={onAddStroke}
       />
       
       <Toolbar 
@@ -194,6 +233,7 @@ export default function SmartBoard() {
         onPenWidthChange={setPenWidth}
         selectedObject={selectedObject}
         onUpdateObject={updateObject}
+        onClearPen={clearPenLayer}
       />
 
       <HistoryToolbar 

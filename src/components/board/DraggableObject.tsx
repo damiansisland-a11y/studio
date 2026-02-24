@@ -1,8 +1,8 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import { BoardObject } from '@/lib/types';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { BoardObject, Stroke } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { ToolType } from './SmartBoard';
@@ -46,12 +46,17 @@ export default function DraggableObject({
   const nodeRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Determine if this object is interactive based on the active layer tool
-  // 'select' allows universal access. Otherwise, only objects matching the active layer tool can be hit.
-  // Note: 'pen' tool is for drawing, so we keep objects non-interactive in 'pen' mode to prioritize drawing on the canvas.
-  const isInteractive = activeTool === 'select' || (activeTool === (object.type as string));
+  const isInteractive = object.type !== 'path' && (activeTool === 'select' || (activeTool === (object.type as string)));
 
-  // Auto-resize height for text boxes based on content
+  const inkStrokes = useMemo(() => {
+    if (object.type !== 'path') return [];
+    try {
+      return JSON.parse(object.content) as Stroke[];
+    } catch (e) {
+      return [];
+    }
+  }, [object.type, object.content]);
+
   useEffect(() => {
     if (object.type === 'text' && textareaRef.current && !isResizing) {
       const textarea = textareaRef.current;
@@ -67,7 +72,6 @@ export default function DraggableObject({
     }
   }, [object.content, object.fontSize, object.width, object.type, isResizing, onUpdate, object.height]);
 
-  // Focus and select text when entering editing mode
   useEffect(() => {
     if (isEditing && textareaRef.current) {
       textareaRef.current.focus();
@@ -78,7 +82,6 @@ export default function DraggableObject({
     }
   }, [isEditing]);
 
-  // Auto-enter editing mode for newly created empty text objects
   useEffect(() => {
     if (object.type === 'text' && object.content === '' && isSelected) {
       setIsEditing(true);
@@ -174,7 +177,7 @@ export default function DraggableObject({
         setIsDragging(false);
         setIsResizing(false);
         setIsRotating(false);
-        onCommit(); // Signal history save when user interaction ends
+        onCommit();
       }
     };
 
@@ -243,7 +246,7 @@ export default function DraggableObject({
   };
 
   const handleBlur = () => {
-    if (isEditing) onCommit(); // Record history when text editing ends
+    if (isEditing) onCommit();
     setIsEditing(false);
   };
 
@@ -251,10 +254,12 @@ export default function DraggableObject({
     <div
       ref={nodeRef}
       className={cn(
-        "absolute cursor-move group select-none transition-shadow touch-none",
-        !isInteractive && "pointer-events-none opacity-80",
+        "absolute transition-shadow touch-none",
+        object.type !== 'path' && "cursor-move group select-none",
+        !isInteractive && object.type !== 'path' && "pointer-events-none opacity-80",
         isSelected ? "ring-2 ring-primary shadow-xl z-[9999] opacity-100" : "hover:ring-1 hover:ring-primary/50",
-        isEditing && "cursor-text"
+        isEditing && "cursor-text",
+        object.type === 'path' && "pointer-events-none"
       )}
       style={{
         left: object.x,
@@ -304,23 +309,23 @@ export default function DraggableObject({
           </div>
         )}
         {object.type === 'path' && (
-          <svg
-            className="w-full h-full pointer-events-none overflow-visible"
-            viewBox={`0 0 ${object.width} ${object.height}`}
-          >
-            <path
-              d={object.content}
-              fill="none"
-              stroke={object.color || '#000'}
-              strokeWidth={object.strokeWidth || 4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          <svg className="w-full h-full pointer-events-none overflow-visible">
+            {inkStrokes.map((stroke, i) => (
+              <path
+                key={i}
+                d={stroke.path}
+                fill="none"
+                stroke={stroke.color}
+                strokeWidth={stroke.strokeWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
           </svg>
         )}
       </div>
 
-      {isSelected && !isEditing && (
+      {isSelected && !isEditing && object.type !== 'path' && (
         <>
           <div 
             className="object-handle -right-2 -bottom-2 cursor-nwse-resize md:block hidden pointer-events-auto" 

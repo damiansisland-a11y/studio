@@ -12,7 +12,8 @@ import {
   MousePointer2,
   Upload,
   Link as LinkIcon,
-  Cloud
+  Cloud,
+  Eraser
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -50,6 +51,7 @@ interface ToolbarProps {
   onPenWidthChange: (width: number) => void;
   selectedObject: BoardObject | null;
   onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
+  onClearPen: () => void;
 }
 
 const EMOJI_DATA = [
@@ -85,27 +87,27 @@ const EMOJI_DATA = [
       { char: '😰', keywords: 'anxious sweat' }, { char: '😥', keywords: 'sad sweat' },
       { char: '😓', keywords: 'cold sweat' }, { char: '🤗', keywords: 'hugging' },
       { char: '🤔', keywords: 'thinking' }, { char: '🤭', keywords: 'hand mouth' },
-      { char: 'shushing', keywords: 'shushing' }, { char: '🤥', keywords: 'lying' },
-      { char: '😶', keywords: 'no mouth' }, { char: '😐', keywords: 'neutral' },
-      { char: '😑', keywords: 'expressionless' }, { char: '😬', keywords: 'grimace' },
-      { char: '🙄', keywords: 'eye roll' }, { char: '😯', keywords: 'hushed' },
-      { char: '😦', keywords: 'frown mouth' }, { char: '😧', keywords: 'anguished' },
-      { char: '😮', keywords: 'open mouth' }, { char: '😲', keywords: 'astonished' },
-      { char: '🥱', keywords: 'yawn' }, { char: '😴', keywords: 'sleep' },
-      { char: '🤤', keywords: 'drool' }, { char: '😪', keywords: 'sleepy' },
-      { char: '😵', keywords: 'dizzy' }, { char: '🤐', keywords: 'zipper' },
-      { char: '🥴', keywords: 'woozy' }, { char: '🤢', keywords: 'nauseated' },
-      { char: '🤮', keywords: 'vomit' }, { char: '🤧', keywords: 'sneeze' },
-      { char: '😷', keywords: 'mask' }, { char: '🤒', keywords: 'thermometer' },
-      { char: '🤕', keywords: 'bandage' }, { char: '🤑', keywords: 'money' },
-      { char: '🤠', keywords: 'cowboy' }, { char: '😈', keywords: 'smiling devil' },
-      { char: '👿', keywords: 'angry devil' }, { char: '👹', keywords: 'ogre' },
-      { char: '👺', keywords: 'goblin' }, { char: '🤡', keywords: 'clown' },
-      { char: '💩', keywords: 'poop' }, { char: '👻', keywords: 'ghost' },
-      { char: '💀', keywords: 'skull' }, { char: '👽', keywords: 'alien' },
-      { char: '👾', keywords: 'alien monster' }, { char: '🤖', keywords: 'robot' },
-      { char: '🎃', keywords: 'pumpkin jack' }, { char: '😺', keywords: 'cat smile' },
-      { char: '😸', keywords: 'cat grin' }, { char: '😻', keywords: 'cat heart' }
+      { char: '🤥', keywords: 'lying' }, { char: '😶', keywords: 'no mouth' },
+      { char: '😐', keywords: 'neutral' }, { char: '😑', keywords: 'expressionless' },
+      { char: '😬', keywords: 'grimace' }, { char: '🙄', keywords: 'eye roll' },
+      { char: '😯', keywords: 'hushed' }, { char: '😦', keywords: 'frown mouth' },
+      { char: '😧', keywords: 'anguished' }, { char: '😮', keywords: 'open mouth' },
+      { char: '😲', keywords: 'astonished' }, { char: '🥱', keywords: 'yawn' },
+      { char: '😴', keywords: 'sleep' }, { char: '🤤', keywords: 'drool' },
+      { char: '😪', keywords: 'sleepy' }, { char: '😵', keywords: 'dizzy' },
+      { char: '🤐', keywords: 'zipper' }, { char: '🥴', keywords: 'woozy' },
+      { char: '🤢', keywords: 'nauseated' }, { char: '🤮', keywords: 'vomit' },
+      { char: '🤧', keywords: 'sneeze' }, { char: '😷', keywords: 'mask' },
+      { char: '🤒', keywords: 'thermometer' }, { char: '🤕', keywords: 'bandage' },
+      { char: '🤑', keywords: 'money' }, { char: '🤠', keywords: 'cowboy' },
+      { char: '😈', keywords: 'smiling devil' }, { char: '👿', keywords: 'angry devil' },
+      { char: '👹', keywords: 'ogre' }, { char: '👺', keywords: 'goblin' },
+      { char: '🤡', keywords: 'clown' }, { char: '💩', keywords: 'poop' },
+      { char: 'ghost', keywords: 'ghost' }, { char: '💀', keywords: 'skull' },
+      { char: '👽', keywords: 'alien' }, { char: '👾', keywords: 'alien monster' },
+      { char: '🤖', keywords: 'robot' }, { char: '🎃', keywords: 'pumpkin jack' },
+      { char: '😺', keywords: 'cat smile' }, { char: '😸', keywords: 'cat grin' },
+      { char: '😻', keywords: 'cat heart' }
     ] 
   },
   {
@@ -126,15 +128,15 @@ const EMOJI_DATA = [
       { char: '🐗', keywords: 'boar' }, { char: '🐴', keywords: 'horse' },
       { char: '🦄', keywords: 'unicorn' }, { char: '🐝', keywords: 'bee insect' },
       { char: '🐛', keywords: 'bug caterpillar' }, { char: '🦋', keywords: 'butterfly' },
-      { char: '🐌', keywords: 'snail' }, { char: '🐞', keywords: 'ladybug' },
+      { char: 'snail', keywords: 'snail' }, { char: '🐞', keywords: 'ladybug' },
       { char: '🐜', keywords: 'ant' }, { char: '🦗', keywords: 'cricket' },
       { char: '🕷', keywords: 'spider' }, { char: '🕸', keywords: 'web' },
-      { char: '🦂', keywords: 'scorpion' }, { char: '🦟', keywords: 'mosquito' },
+      { char: 'scorpion', keywords: 'scorpion' }, { char: '🦟', keywords: 'mosquito' },
       { char: '🐢', keywords: 'turtle' }, { char: '🐍', keywords: 'snake' },
       { char: '🦎', keywords: 'lizard' }, { char: '🦖', keywords: 't-rex dino' },
       { char: '🦕', keywords: 'sauropod dino' }, { char: '🐙', keywords: 'octopus' },
       { char: '🦑', keywords: 'squid' }, { char: '🦐', keywords: 'shrimp' },
-      { char: '🦞', keywords: 'lobster' }, { char: '🦀', keywords: 'crab' },
+      { char: 'lobster', keywords: 'lobster' }, { char: '🦀', keywords: 'crab' },
       { char: '🐡', keywords: 'blowfish' }, { char: '🐠', keywords: 'tropical fish' },
       { char: '🐟', keywords: 'fish' }, { char: '🐬', keywords: 'dolphin' },
       { char: '🐳', keywords: 'whale' }, { char: '🐋', keywords: 'whale' },
@@ -145,14 +147,14 @@ const EMOJI_DATA = [
       { char: '🐪', keywords: 'camel' }, { char: '🦒', keywords: 'giraffe' },
       { char: '🦘', keywords: 'kangaroo' }, { char: '🐃', keywords: 'water buffalo' },
       { char: '🐄', keywords: 'cow' }, { char: '🐎', keywords: 'horse' },
-      { char: '🐖', keywords: 'pig' }, { char: '🐏', keywords: 'ram' },
+      { char: '🐷', keywords: 'pig' }, { char: '🐏', keywords: 'ram' },
       { char: '🐑', keywords: 'sheep' }, { char: '🐐', keywords: 'goat' },
-      { char: '🦌', keywords: 'deer' }, { char: '🐕', keywords: 'dog' },
+      { char: 'deer', keywords: 'deer' }, { char: '🐕', keywords: 'dog' },
       { char: '🐩', keywords: 'poodle' }, { char: '🐈', keywords: 'cat' },
       { char: '🐓', keywords: 'rooster' }, { char: '🦃', keywords: 'turkey' },
       { char: '🕊', keywords: 'dove' }, { char: '🐇', keywords: 'rabbit' },
       { char: '🐁', keywords: 'mouse' }, { char: '🐀', keywords: 'rat' },
-      { char: '🐿', keywords: 'chipmunk' }, { char: '🦔', keywords: 'hedgehog' },
+      { char: 'squirrel', keywords: 'squirrel' }, { char: '🦔', keywords: 'hedgehog' },
       { char: '🐾', keywords: 'paw' }, { char: '🐉', keywords: 'dragon' },
       { char: '🌵', keywords: 'cactus' }, { char: '🎄', keywords: 'christmas tree' },
       { char: '🌲', keywords: 'evergreen' }, { char: '🌳', keywords: 'deciduous' },
@@ -220,7 +222,8 @@ export default function Toolbar({
   penWidth,
   onPenWidthChange,
   selectedObject,
-  onUpdateObject
+  onUpdateObject,
+  onClearPen
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
@@ -253,7 +256,7 @@ export default function Toolbar({
 
   const handleColorSelect = (color: string) => {
     onPenColorChange(color);
-    if (selectedObject && (selectedObject.type === 'text' || selectedObject.type === 'path')) {
+    if (selectedObject && selectedObject.type === 'text') {
       onUpdateObject(selectedObject.id, { color });
     }
   };
@@ -470,16 +473,27 @@ export default function Toolbar({
           <div className="w-[160px] bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
             <div className="space-y-3">
               {activeTool === 'pen' && (
-                <div className="space-y-1">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Thickness</p>
-                  <Slider
-                    value={[penWidth]}
-                    min={1}
-                    max={20}
-                    step={1}
-                    onValueChange={(v) => onPenWidthChange(v[0])}
-                    className="w-full"
-                  />
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase">Thickness</p>
+                    <Slider
+                      value={[penWidth]}
+                      min={1}
+                      max={20}
+                      step={1}
+                      onValueChange={(v) => onPenWidthChange(v[0])}
+                      className="w-full"
+                    />
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full h-8 gap-2 text-[10px] font-bold uppercase text-destructive hover:text-destructive hover:bg-destructive/10"
+                    onClick={onClearPen}
+                  >
+                    <Eraser className="w-3 h-3" />
+                    Clear Ink
+                  </Button>
                 </div>
               )}
               
@@ -487,14 +501,14 @@ export default function Toolbar({
                 <p className="text-[10px] font-bold text-muted-foreground uppercase">
                   {selectedObject?.type === 'text' ? 'Text Color' : 'Color'}
                 </p>
-                <div className="flex flex-row gap-2 justify-between">
+                <div className="flex flex-row gap-1 justify-between">
                   {BASIC_COLORS.map((color) => (
                     <button
                       key={color.value}
                       onClick={() => handleColorSelect(color.value)}
                       className={cn(
-                        "w-6 h-6 rounded-full border border-border shadow-inner transition-all hover:scale-110",
-                        (selectedObject?.color || penColor) === color.value ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
+                        "w-5 h-5 rounded-full border border-border shadow-inner transition-all hover:scale-110",
+                        ((selectedObject?.type === 'text' ? selectedObject.color : penColor) === color.value) ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
                       )}
                       style={{ backgroundColor: color.value }}
                     />
