@@ -13,6 +13,7 @@ interface BoardCanvasProps {
   activeTool: ToolType;
   penColor: string;
   penWidth: number;
+  isFreezing: boolean;
   onSelect: (id: string | null) => void;
   onUpdate: (id: string, updates: Partial<BoardObject>) => void;
   onCommit: () => void;
@@ -27,6 +28,7 @@ const BoardCanvas = forwardRef<HTMLDivElement, BoardCanvasProps>(({
   activeTool,
   penColor,
   penWidth,
+  isFreezing,
   onSelect,
   onUpdate,
   onCommit,
@@ -102,6 +104,7 @@ const BoardCanvas = forwardRef<HTMLDivElement, BoardCanvasProps>(({
     <div 
       ref={containerRef}
       className="flex-1 h-full relative canvas-container overflow-hidden touch-none"
+      data-freezing={isFreezing}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -127,6 +130,7 @@ const BoardCanvas = forwardRef<HTMLDivElement, BoardCanvasProps>(({
           key={obj.id}
           object={obj}
           isSelected={selectedId === obj.id}
+          isFreezing={isFreezing}
           activeTool={activeTool}
           onSelect={() => onSelect(obj.id)}
           onUpdate={(updates) => onUpdate(obj.id, updates)}

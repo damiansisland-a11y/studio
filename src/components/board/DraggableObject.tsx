@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -9,6 +10,7 @@ import { ToolType } from './SmartBoard';
 interface DraggableObjectProps {
   object: BoardObject;
   isSelected: boolean;
+  isFreezing?: boolean;
   activeTool: ToolType;
   onSelect: () => void;
   onUpdate: (updates: Partial<BoardObject>) => void;
@@ -19,6 +21,7 @@ interface DraggableObjectProps {
 export default function DraggableObject({
   object,
   isSelected,
+  isFreezing = false,
   activeTool,
   onSelect,
   onUpdate,
@@ -192,7 +195,7 @@ export default function DraggableObject({
   }, [isDragging, isResizing, isRotating, onUpdate, onCommit, object.type]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (isEditing || !isInteractive) return;
+    if (isEditing || !isInteractive || isFreezing) return;
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     
@@ -218,7 +221,7 @@ export default function DraggableObject({
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
-    if (object.type === 'text' && isInteractive) {
+    if (object.type === 'text' && isInteractive && !isFreezing) {
       setIsEditing(true);
       onSelect();
     }
@@ -255,6 +258,8 @@ export default function DraggableObject({
     setIsEditing(false);
   };
 
+  const showSelection = isSelected && !isFreezing && !isEditing;
+
   return (
     <div
       ref={nodeRef}
@@ -262,7 +267,8 @@ export default function DraggableObject({
         "absolute transition-shadow touch-none",
         object.type !== 'path' && "cursor-move group select-none",
         !isInteractive && object.type !== 'path' && "pointer-events-none opacity-80",
-        isSelected ? "ring-2 ring-primary shadow-xl z-[9999] opacity-100" : "hover:ring-1 hover:ring-primary/50",
+        showSelection ? "ring-2 ring-primary shadow-xl z-[9999] opacity-100" : "hover:ring-1 hover:ring-primary/50",
+        isFreezing && "ring-0 shadow-none hover:ring-0",
         isEditing && "cursor-text",
         object.type === 'path' && "pointer-events-none"
       )}
@@ -331,7 +337,7 @@ export default function DraggableObject({
         )}
       </div>
 
-      {isSelected && !isEditing && object.type !== 'path' && (
+      {showSelection && object.type !== 'path' && (
         <>
           <div 
             className="object-handle -right-2 -bottom-2 cursor-nwse-resize md:block hidden pointer-events-auto" 

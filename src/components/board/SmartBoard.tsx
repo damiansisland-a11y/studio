@@ -29,6 +29,7 @@ export default function SmartBoard() {
   const [activeTool, setActiveTool] = useState<ToolType>('select');
   const [penColor, setPenColor] = useState('#000000');
   const [penWidth, setPenWidth] = useState(4);
+  const [isFreezing, setIsFreezing] = useState(false);
   
   const canvasRef = useRef<HTMLDivElement>(null);
   const nextZIndices = useRef<Record<BoardObjectType, number>>({
@@ -199,11 +200,13 @@ export default function SmartBoard() {
     if (!canvasRef.current) return;
     
     try {
-      // 1. Force deselect any selected object
+      // 1. Force deselect any selected object and set freezing state
       setSelectedId(null);
+      setIsFreezing(true);
       
-      // 2. Wait a sufficient time for the DOM to re-render without handles
-      await new Promise(r => setTimeout(r, 100));
+      // 2. Wait for the UI to clear and browser to paint
+      await new Promise(r => setTimeout(r, 150));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       // 3. Capture the canvas
       const dataUrl = await toPng(canvasRef.current, {
@@ -227,8 +230,10 @@ export default function SmartBoard() {
       toast({
         variant: "destructive",
         title: "Freeze Failed",
-        description: "Could not capture the board content. Ensure all images are fully loaded.",
+        description: "Could not capture the board content.",
       });
+    } finally {
+      setIsFreezing(false);
     }
   }, [objects, background, recordAction, toast]);
 
@@ -242,6 +247,7 @@ export default function SmartBoard() {
         activeTool={activeTool}
         penColor={penColor}
         penWidth={penWidth}
+        isFreezing={isFreezing}
         onSelect={(id) => {
           if (!id) {
             setSelectedId(null);
