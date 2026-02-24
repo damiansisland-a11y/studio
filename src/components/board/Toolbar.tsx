@@ -193,36 +193,23 @@ export default function Toolbar({
   };
 
   const handleAiBgGenerate = async () => {
-    if (!aiPrompt.trim()) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Empty",
-        description: "Please enter a description for the background.",
-      });
-      return;
-    }
+    if (!aiPrompt.trim()) return;
 
     setIsAiGenerating(true);
-    console.log('[Toolbar] Calling generateBackground with:', aiPrompt);
-    
     try {
       const url = await generateBackground({ prompt: aiPrompt });
-      console.log('[Toolbar] Received URL, updating background...');
-      
       onUpdateBackground({ type: 'image', value: url });
       setIsBgDialogOpen(false);
       setAiPrompt('');
-      
       toast({
-        title: "Success",
-        description: "Your AI background has been generated!",
+        title: "Background Ready",
+        description: "Your board theme has been updated.",
       });
     } catch (err: any) {
-      console.error('[Toolbar] AI Generation Failed:', err);
       toast({
         variant: "destructive",
-        title: "Generation Failed",
-        description: err.message || "Something went wrong while generating your background.",
+        title: "Search Failed",
+        description: err.message || "Try another topic.",
       });
     } finally {
       setIsAiGenerating(false);
@@ -495,7 +482,7 @@ export default function Toolbar({
                       <div className="space-y-3">
                         <h4 className="text-sm font-bold flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-primary" />
-                          AI Generation
+                          AI Smart Search (Free)
                         </h4>
                         <div className="flex gap-2">
                           <Input 
@@ -512,11 +499,9 @@ export default function Toolbar({
                             {isAiGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                           </Button>
                         </div>
-                        {isAiGenerating && (
-                          <p className="text-[10px] text-muted-foreground animate-pulse text-center">
-                            Designing your custom background... this may take 5-10 seconds.
-                          </p>
-                        )}
+                        <p className="text-[10px] text-muted-foreground text-center">
+                          Uses AI to find the perfect background for your topic.
+                        </p>
                       </div>
 
                       <div className="space-y-3">
