@@ -532,7 +532,14 @@ export default function Toolbar({
               
               <div className="w-full relative overflow-hidden">
                 {imageSearchResults.length > 0 ? (
-                  <div className="flex flex-row flex-nowrap overflow-x-auto pb-4 gap-4 w-full snap-x scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border p-4">
+                  <div 
+                    className="flex flex-row flex-nowrap overflow-x-auto gap-4 pb-4 w-full bg-muted/5 rounded-2xl border p-4"
+                    style={{ 
+                      display: 'flex', 
+                      overflowX: 'auto', 
+                      WebkitOverflowScrolling: 'touch' 
+                    }}
+                  >
                     {imageSearchResults.map((url, i) => (
                       <button 
                         key={i}
@@ -542,12 +549,13 @@ export default function Toolbar({
                           setImageSearchResults([]);
                           setImageSearchQuery('');
                         }}
-                        className="relative w-[320px] h-[240px] shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white snap-start"
+                        className="relative flex-shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white"
+                        style={{ height: '180px', width: 'auto' }}
                       >
                         <img 
                           src={url} 
                           alt="Search result" 
-                          className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                          className="h-full w-auto object-cover transition-transform group-hover:scale-105" 
                           loading="lazy"
                         />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -557,7 +565,7 @@ export default function Toolbar({
                     ))}
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-[320px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
+                  <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                     {isSearchingImage ? (
                       <Loader2 className="w-12 h-12 animate-spin opacity-20" />
                     ) : (
@@ -668,7 +676,14 @@ export default function Toolbar({
                 
                 <div className="w-full relative overflow-hidden">
                   {bgSearchResults.length > 0 ? (
-                    <div className="flex flex-row flex-nowrap overflow-x-auto pb-4 gap-4 w-full snap-x scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border p-4">
+                    <div 
+                      className="flex flex-row flex-nowrap overflow-x-auto gap-4 pb-4 w-full bg-muted/5 rounded-2xl border p-4"
+                      style={{ 
+                        display: 'flex', 
+                        overflowX: 'auto', 
+                        WebkitOverflowScrolling: 'touch' 
+                      }}
+                    >
                       {bgSearchResults.map((url, i) => (
                         <button 
                           key={i}
@@ -678,12 +693,13 @@ export default function Toolbar({
                             setBgSearchResults([]);
                             setBgSearchQuery('');
                           }}
-                          className="relative w-[240px] h-[180px] shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white snap-start"
+                          className="relative flex-shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white"
+                          style={{ height: '180px', width: 'auto' }}
                         >
                           <img 
                             src={url} 
                             alt="Search result" 
-                            className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                            className="h-full w-auto object-cover transition-transform group-hover:scale-105" 
                             loading="lazy"
                           />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -693,7 +709,7 @@ export default function Toolbar({
                       ))}
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-[260px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
+                    <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                       <Search className="w-12 h-12 mb-3 opacity-10" />
                       <p className="text-sm">Find background themes</p>
                     </div>
