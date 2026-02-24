@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -194,19 +193,32 @@ export default function Toolbar({
   };
 
   const handleAiBgGenerate = async () => {
-    if (!aiPrompt) return;
+    if (!aiPrompt.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Prompt Empty",
+        description: "Please enter a description for the background.",
+      });
+      return;
+    }
+
     setIsAiGenerating(true);
+    console.log('[Toolbar] Calling generateBackground with:', aiPrompt);
+    
     try {
       const url = await generateBackground({ prompt: aiPrompt });
+      console.log('[Toolbar] Received URL, updating background...');
+      
       onUpdateBackground({ type: 'image', value: url });
       setIsBgDialogOpen(false);
       setAiPrompt('');
+      
       toast({
         title: "Success",
         description: "Your AI background has been generated!",
       });
     } catch (err: any) {
-      console.error(err);
+      console.error('[Toolbar] AI Generation Failed:', err);
       toast({
         variant: "destructive",
         title: "Generation Failed",
@@ -494,12 +506,17 @@ export default function Toolbar({
                           />
                           <Button 
                             onClick={handleAiBgGenerate} 
-                            disabled={isAiGenerating || !aiPrompt}
+                            disabled={isAiGenerating || !aiPrompt.trim()}
                             size="icon"
                           >
                             {isAiGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                           </Button>
                         </div>
+                        {isAiGenerating && (
+                          <p className="text-[10px] text-muted-foreground animate-pulse text-center">
+                            Designing your custom background... this may take 5-10 seconds.
+                          </p>
+                        )}
                       </div>
 
                       <div className="space-y-3">
