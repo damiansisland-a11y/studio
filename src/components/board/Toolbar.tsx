@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -211,10 +212,17 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
-      const tags = query.trim().replace(/\s+/g, ',');
-      const results = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(seed => 
-        `https://loremflickr.com/800/600/${tags}?lock=${seed + Math.floor(Math.random() * 1000)}`
-      );
+      // Clean tags to focus on the main subject
+      const cleanTags = query.trim()
+        .toLowerCase()
+        .replace(/\b(a|an|the|of|in|on|with|some)\b/g, '')
+        .trim()
+        .replace(/\s+/g, ',');
+        
+      const results = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(seed => {
+        const uniqueId = Math.floor(Math.random() * 1000000);
+        return `https://loremflickr.com/800/600/${cleanTags}?lock=${uniqueId}`;
+      });
       
       if (target === 'board') setImageSearchResults(results);
       else setBgSearchResults(results);
@@ -515,34 +523,41 @@ export default function Toolbar({
 
       {/* Insert Image Dialog */}
       <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
-        <DialogContent className="sm:max-w-2xl z-[20000]">
-          <DialogHeader>
-            <DialogTitle>Insert Image</DialogTitle>
+        <DialogContent className="sm:max-w-2xl z-[20000] p-6">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="flex items-center gap-2">
+              <ImageIcon className="w-5 h-5 text-primary" />
+              Insert Image
+            </DialogTitle>
           </DialogHeader>
           <Tabs defaultValue="search" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="search"><Search className="w-4 h-4 mr-1" /> Search</TabsTrigger>
-              <TabsTrigger value="url"><LinkIcon className="w-4 h-4 mr-1" /> URL</TabsTrigger>
-              <TabsTrigger value="file"><Upload className="w-4 h-4 mr-1" /> File</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 mb-6">
+              <TabsTrigger value="search" className="flex items-center gap-2"><Search className="w-4 h-4" /> Search</TabsTrigger>
+              <TabsTrigger value="url" className="flex items-center gap-2"><LinkIcon className="w-4 h-4" /> URL</TabsTrigger>
+              <TabsTrigger value="file" className="flex items-center gap-2"><Upload className="w-4 h-4" /> File</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="search" className="mt-4 space-y-4">
-              <div className="flex gap-2">
-                <Input 
-                  placeholder="Search for images (e.g., shoe, tree)..." 
-                  value={imageSearchQuery}
-                  onChange={(e) => setImageSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
-                />
+            <TabsContent value="search" className="space-y-6">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input 
+                    placeholder="Search for images (e.g., surfboard, tree)..." 
+                    value={imageSearchQuery}
+                    onChange={(e) => setImageSearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
+                    className="pl-10"
+                  />
+                </div>
                 <Button onClick={() => handleSearchImages('board')} disabled={isSearchingImage}>
-                  {isSearchingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                  {isSearchingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : "Search"}
                 </Button>
               </div>
               
-              {imageSearchResults.length > 0 ? (
-                <div className="relative">
-                  <ScrollArea className="w-full whitespace-nowrap overflow-hidden" orientation="horizontal">
-                    <div className="flex gap-3 p-1">
+              <div className="relative min-h-[160px] border rounded-xl bg-muted/10 p-2 overflow-hidden">
+                {imageSearchResults.length > 0 ? (
+                  <ScrollArea className="w-full whitespace-nowrap">
+                    <div className="flex gap-4 p-2">
                       {imageSearchResults.map((url, i) => (
                         <button 
                           key={i}
@@ -552,7 +567,7 @@ export default function Toolbar({
                             setImageSearchResults([]);
                             setImageSearchQuery('');
                           }}
-                          className="relative flex-none w-48 aspect-video rounded-lg overflow-hidden border-2 hover:border-primary transition-all group"
+                          className="relative flex-none w-48 aspect-video rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md"
                         >
                           <img src={url} alt="Search result" className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -561,22 +576,30 @@ export default function Toolbar({
                         </button>
                       ))}
                     </div>
-                    <ScrollBar orientation="horizontal" className="hidden" />
+                    <ScrollBar orientation="horizontal" />
                   </ScrollArea>
-                  <p className="text-[10px] text-muted-foreground mt-2 italic">Scroll horizontally to see more results</p>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center h-40 text-muted-foreground border rounded-lg bg-muted/10">
-                  <Search className="w-10 h-10 mb-2 opacity-20" />
-                  <p className="text-sm">Enter a keyword to find images</p>
-                </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
+                    {isSearchingImage ? (
+                      <Loader2 className="w-10 h-10 animate-spin opacity-20" />
+                    ) : (
+                      <>
+                        <ImageIcon className="w-10 h-10 mb-2 opacity-20" />
+                        <p className="text-sm">Type a keyword and press search</p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+              {imageSearchResults.length > 0 && (
+                <p className="text-[10px] text-muted-foreground text-center italic">Scroll horizontally to see more results</p>
               )}
             </TabsContent>
 
             <TabsContent value="url" className="mt-4">
               <form onSubmit={handleImageSubmit} className="space-y-4">
                 <Input 
-                  placeholder="https://example.com/image.png" 
+                  placeholder="Paste image URL here (https://...)" 
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                 />
@@ -599,7 +622,10 @@ export default function Toolbar({
       <Dialog open={isBgDialogOpen} onOpenChange={setIsBgDialogOpen}>
         <DialogContent className="sm:max-w-2xl z-[20000]">
           <DialogHeader>
-            <DialogTitle>Board Background</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Palette className="w-5 h-5 text-primary" />
+              Board Background
+            </DialogTitle>
           </DialogHeader>
           <ScrollArea className="max-h-[70vh] px-1">
             <div className="space-y-6 py-2">
@@ -629,22 +655,26 @@ export default function Toolbar({
                   <Search className="w-4 h-4 text-primary" />
                   Image Search
                 </h4>
-                <div className="flex gap-2">
-                  <Input 
-                    placeholder="e.g., shoe, park, universe" 
-                    value={bgSearchQuery}
-                    onChange={(e) => setBgSearchQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
-                  />
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="e.g., shoe, park, universe" 
+                      value={bgSearchQuery}
+                      onChange={(e) => setBgSearchQuery(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
+                      className="pl-10"
+                    />
+                  </div>
                   <Button onClick={() => handleSearchImages('bg')} disabled={isSearchingBg}>
-                    {isSearchingBg ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                    {isSearchingBg ? <Loader2 className="w-4 h-4 animate-spin" /> : "Search"}
                   </Button>
                 </div>
                 
-                {bgSearchResults.length > 0 ? (
-                  <div className="relative">
-                    <ScrollArea className="w-full whitespace-nowrap overflow-hidden" orientation="horizontal">
-                      <div className="flex gap-3 p-1">
+                <div className="relative border rounded-xl bg-muted/10 p-2 overflow-hidden">
+                  {bgSearchResults.length > 0 ? (
+                    <ScrollArea className="w-full whitespace-nowrap">
+                      <div className="flex gap-4 p-2">
                         {bgSearchResults.map((url, i) => (
                           <button 
                             key={i}
@@ -654,7 +684,7 @@ export default function Toolbar({
                               setBgSearchResults([]);
                               setBgSearchQuery('');
                             }}
-                            className="relative flex-none w-40 aspect-square rounded-lg overflow-hidden border-2 hover:border-primary transition-all group"
+                            className="relative flex-none w-40 aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md"
                           >
                             <img src={url} alt="Search result" className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -663,11 +693,15 @@ export default function Toolbar({
                           </button>
                         ))}
                       </div>
-                      <ScrollBar orientation="horizontal" className="hidden" />
+                      <ScrollBar orientation="horizontal" />
                     </ScrollArea>
-                    <p className="text-[10px] text-muted-foreground mt-2 italic">Scroll horizontally for more options</p>
-                  </div>
-                ) : null}
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-32 text-muted-foreground">
+                      <Search className="w-8 h-8 mb-2 opacity-20" />
+                      <p className="text-xs">Search for a specific background</p>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-3">

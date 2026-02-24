@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Dynamic background generation for the smartboard.
@@ -27,7 +28,7 @@ const generateBackgroundFlow = ai.defineFlow(
       console.log('[AI Flow] Attempting Imagen-3 generation...');
       const response = await ai.generate({
         model: 'googleai/imagen-3',
-        prompt: `A high-quality, professional, realistic, high-resolution photograph for an educational smartboard. The image must specifically and accurately depict: ${input.prompt}. Wide-angle, bright composition with plenty of open space for overlaying text. Cinematic lighting, realistic photography.`,
+        prompt: `A clean, professional, high-resolution educational background image. The image must specifically and accurately depict: ${input.prompt}. Ensure the scene is bright, wide-angle, and photographic. Avoid any text in the image.`,
         config: {
           safetySettings: [
             { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
@@ -46,8 +47,7 @@ const generateBackgroundFlow = ai.defineFlow(
       console.warn('[AI Flow] Imagen generation failed or unavailable. Switching to Smart Search fallback.', e);
     }
 
-    // Step 2: Smart Search Fallback (Highly specific and free)
-    // Uses Gemini to pick the best keyword for a stock photo match
+    // Step 2: Smart Search Fallback
     try {
       console.log('[AI Flow] Running Gemini Smart Search matching...');
       const { text } = await ai.generate({
@@ -59,7 +59,7 @@ const generateBackgroundFlow = ai.defineFlow(
       const keyword = text.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
       const seed = Math.floor(Math.random() * 1000000);
       
-      // Using LoremFlickr for reliable, keyword-based, specific stock images
+      // Using LoremFlickr for reliable, keyword-based images
       const stockUrl = `https://loremflickr.com/1920/1080/${keyword}?lock=${seed}`;
       
       console.log(`[AI Flow] Returning smart match for "${keyword}": ${stockUrl}`);
