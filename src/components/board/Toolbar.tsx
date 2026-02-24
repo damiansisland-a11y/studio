@@ -539,12 +539,12 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4">
+              <div className="min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4 overflow-hidden">
                 {imageSearchResults.length > 0 ? (
-                  <ScrollArea className="w-full">
-                    <div className="flex gap-4 pb-4">
+                  <ScrollArea className="w-full whitespace-nowrap">
+                    <div className="flex w-max gap-4 pb-4">
                       {imageSearchResults.map((url, i) => (
-                        <div key={i} className="flex-none w-[320px] h-[240px]">
+                        <div key={i} className="w-[320px] h-[240px] shrink-0">
                           <button 
                             onClick={() => {
                               onAdd('image', url);
@@ -659,12 +659,12 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="border rounded-2xl bg-muted/5 p-4 min-h-[220px]">
+                <div className="border rounded-2xl bg-muted/5 p-4 min-h-[220px] overflow-hidden">
                   {bgSearchResults.length > 0 ? (
-                    <ScrollArea className="w-full">
-                      <div className="flex gap-4 pb-4">
+                    <ScrollArea className="w-full whitespace-nowrap">
+                      <div className="flex w-max gap-4 pb-4">
                         {bgSearchResults.map((url, i) => (
-                          <div key={i} className="flex-none w-[240px] h-[180px]">
+                          <div key={i} className="w-[240px] h-[180px] shrink-0">
                             <button 
                               onClick={() => {
                                 onUpdateBackground({ type: 'image', value: url });
