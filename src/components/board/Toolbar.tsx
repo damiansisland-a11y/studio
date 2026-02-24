@@ -110,7 +110,7 @@ const EMOJI_DATA = [
       { char: '🏛', keywords: 'museum' }, { char: '🧪', keywords: 'test tube' },
       { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
       { char: '💻', keywords: 'laptop' }, { char: '⌨️', keyboard: 'keyboard' },
-      { char: '🖱', keywords: 'mouse' }, { char: '🎒', keywords: 'backpack' }
+      { char: '鼠标', keywords: 'mouse' }, { char: '🎒', keywords: 'backpack' }
     ] 
   }
 ];
@@ -539,10 +539,10 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="w-full relative">
+              <div className="w-full relative overflow-hidden">
                 {imageSearchResults.length > 0 ? (
                   <ScrollArea className="w-full border rounded-2xl bg-muted/5 h-[320px]">
-                    <div className="flex p-4 gap-4" style={{ width: 'max-content' }}>
+                    <div className="flex p-4 gap-4" style={{ width: 'max-content', minWidth: '100%' }}>
                       {imageSearchResults.map((url, i) => (
                         <div key={i} className="w-[320px] h-[240px] shrink-0">
                           <button 
@@ -586,21 +586,25 @@ export default function Toolbar({
 
             <TabsContent value="url" className="mt-4">
               <form onSubmit={handleImageSubmit} className="space-y-4">
-                <Input 
-                  placeholder="Paste image URL here (https://...)" 
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className="h-12"
-                />
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-muted-foreground">Image URL</p>
+                  <Input 
+                    placeholder="Paste image URL here (https://...)" 
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    className="h-12"
+                  />
+                </div>
                 <Button type="submit" className="w-full h-12 text-lg" disabled={!imageUrl}>Add to Board</Button>
               </form>
             </TabsContent>
 
             <TabsContent value="file" className="mt-4">
-              <div className="space-y-4 flex flex-col items-center justify-center p-12 border-4 border-dashed rounded-2xl bg-muted/5">
+              <div className="space-y-4 flex flex-col items-center justify-center p-12 border-4 border-dashed rounded-2xl bg-muted/5 hover:bg-muted/10 transition-colors border-muted">
                 <Upload className="w-12 h-12 text-muted-foreground mb-2" />
+                <p className="text-sm font-medium text-muted-foreground text-center">Select an image from your computer to upload to the board</p>
                 <input type="file" ref={fileInputRef} onChange={(e) => handleFileChange(e, 'board')} accept="image/*" className="hidden" />
-                <Button onClick={() => fileInputRef.current?.click()} className="w-full h-12">Browse Files</Button>
+                <Button onClick={() => fileInputRef.current?.click()} className="w-full h-12 mt-2">Browse Files</Button>
               </div>
             </TabsContent>
           </Tabs>
@@ -675,10 +679,10 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="w-full relative">
+                <div className="w-full relative overflow-hidden">
                   {bgSearchResults.length > 0 ? (
                     <ScrollArea className="w-full border rounded-2xl bg-muted/5 h-[260px]">
-                      <div className="flex p-4 gap-4" style={{ width: 'max-content' }}>
+                      <div className="flex p-4 gap-4" style={{ width: 'max-content', minWidth: '100%' }}>
                         {bgSearchResults.map((url, i) => (
                           <div key={i} className="w-[240px] h-[180px] shrink-0">
                             <button 
@@ -777,4 +781,3 @@ export default function Toolbar({
     </TooltipProvider>
   );
 }
-
