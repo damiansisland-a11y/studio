@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -16,7 +17,8 @@ import {
   Palette,
   Sparkles,
   Snowflake,
-  Loader2
+  Loader2,
+  Check
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -170,6 +172,16 @@ export default function Toolbar({
   const [isEmojiDialogOpen, setIsEmojiDialogOpen] = useState(false);
   const [isBgDialogOpen, setIsBgDialogOpen] = useState(false);
   const [emojiSearch, setEmojiSearch] = useState('');
+  
+  // Search State
+  const [imageSearchQuery, setImageSearchQuery] = useState('');
+  const [imageSearchResults, setImageSearchResults] = useState<string[]>([]);
+  const [isSearchingImage, setIsSearchingImage] = useState(false);
+  
+  const [bgSearchQuery, setBgSearchQuery] = useState('');
+  const [bgSearchResults, setBgSearchResults] = useState<string[]>([]);
+  const [isSearchingBg, setIsSearchingBg] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bgFileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -189,6 +201,35 @@ export default function Toolbar({
       onUpdateBackground({ type: 'image', value: bgImageUrl });
       setBgImageUrl('');
       setIsBgDialogOpen(false);
+    }
+  };
+
+  const handleSearchImages = async (target: 'board' | 'bg') => {
+    const query = target === 'board' ? imageSearchQuery : bgSearchQuery;
+    if (!query.trim()) return;
+
+    if (target === 'board') setIsSearchingImage(true);
+    else setIsSearchingBg(true);
+
+    try {
+      // We simulate a search by providing a few results using LoremFlickr
+      // This ensures we get different images for the same keyword
+      const keyword = encodeURIComponent(query.trim());
+      const results = [1, 2, 3, 4, 5, 6].map(seed => 
+        `https://loremflickr.com/800/600/${keyword}?lock=${Math.floor(Math.random() * 1000) + seed}`
+      );
+      
+      if (target === 'board') setImageSearchResults(results);
+      else setBgSearchResults(results);
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Search Failed",
+        description: "Could not retrieve images.",
+      });
+    } finally {
+      if (target === 'board') setIsSearchingImage(false);
+      else setIsSearchingBg(false);
     }
   };
 
@@ -404,12 +445,55 @@ export default function Toolbar({
                   <DialogHeader>
                     <DialogTitle>Insert Image</DialogTitle>
                   </DialogHeader>
-                  <Tabs defaultValue="url" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
+                  <Tabs defaultValue="search" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                      <TabsTrigger value="search"><Search className="w-4 h-4 mr-1" /> Search</TabsTrigger>
                       <TabsTrigger value="url"><LinkIcon className="w-4 h-4 mr-1" /> URL</TabsTrigger>
                       <TabsTrigger value="file"><Upload className="w-4 h-4 mr-1" /> File</TabsTrigger>
                     </TabsList>
                     
+                    <TabsContent value="search" className="mt-4 space-y-4">
+                      <div className="flex gap-2">
+                        <Input 
+                          placeholder="Search for images (e.g., shoe, tree)..." 
+                          value={imageSearchQuery}
+                          onChange={(e) => setImageSearchQuery(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('board')}
+                        />
+                        <Button onClick={() => handleSearchImages('board')} disabled={isSearchingImage}>
+                          {isSearchingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                        </Button>
+                      </div>
+                      <ScrollArea className="h-[300px]">
+                        {imageSearchResults.length > 0 ? (
+                          <div className="grid grid-cols-2 gap-2 p-1">
+                            {imageSearchResults.map((url, i) => (
+                              <button 
+                                key={i}
+                                onClick={() => {
+                                  onAdd('image', url);
+                                  setIsImageDialogOpen(false);
+                                  setImageSearchResults([]);
+                                  setImageSearchQuery('');
+                                }}
+                                className="relative aspect-video rounded-lg overflow-hidden border hover:border-primary transition-all group"
+                              >
+                                <img src={url} alt="Search result" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                  <Check className="text-white w-8 h-8" />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center h-full text-muted-foreground py-10">
+                            <Search className="w-10 h-10 mb-2 opacity-20" />
+                            <p className="text-sm">Enter a keyword to find images</p>
+                          </div>
+                        )}
+                      </ScrollArea>
+                    </TabsContent>
+
                     <TabsContent value="url" className="mt-4">
                       <form onSubmit={handleImageSubmit} className="space-y-4">
                         <Input 
@@ -466,7 +550,7 @@ export default function Toolbar({
                         <Button 
                           onClick={() => {
                             onFreeze();
-                            setIsBgDialogOpen(false); // Close dialog on freeze
+                            setIsBgDialogOpen(false);
                           }} 
                           variant="outline" 
                           className="w-full justify-start gap-2 h-12"
@@ -477,6 +561,42 @@ export default function Toolbar({
                             <p className="text-[10px] text-muted-foreground">Bake all objects into background & clear</p>
                           </div>
                         </Button>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold flex items-center gap-2">
+                          <Search className="w-4 h-4 text-primary" />
+                          Image Search
+                        </h4>
+                        <div className="flex gap-2">
+                          <Input 
+                            placeholder="e.g., shoe, park, universe" 
+                            value={bgSearchQuery}
+                            onChange={(e) => setBgSearchQuery(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSearchImages('bg')}
+                          />
+                          <Button onClick={() => handleSearchImages('bg')} disabled={isSearchingBg}>
+                            {isSearchingBg ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                          </Button>
+                        </div>
+                        {bgSearchResults.length > 0 && (
+                          <div className="grid grid-cols-3 gap-2 mt-2">
+                            {bgSearchResults.map((url, i) => (
+                              <button 
+                                key={i}
+                                onClick={() => {
+                                  onUpdateBackground({ type: 'image', value: url });
+                                  setIsBgDialogOpen(false);
+                                  setBgSearchResults([]);
+                                  setBgSearchQuery('');
+                                }}
+                                className="aspect-square rounded-md overflow-hidden border hover:border-primary transition-all"
+                              >
+                                <img src={url} alt="Search result" className="w-full h-full object-cover" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       <div className="space-y-3">
