@@ -134,6 +134,7 @@ export default function BoardCanvas({
           key={obj.id}
           object={obj}
           isSelected={selectedId === obj.id}
+          activeTool={activeTool}
           onSelect={() => onSelect(obj.id)}
           onUpdate={(updates) => onUpdate(obj.id, updates)}
           onCommit={onCommit}

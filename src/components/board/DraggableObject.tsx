@@ -5,10 +5,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { BoardObject } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { RotateCcw, Trash2 } from 'lucide-react';
+import { ToolType } from './SmartBoard';
 
 interface DraggableObjectProps {
   object: BoardObject;
   isSelected: boolean;
+  activeTool: ToolType;
   onSelect: () => void;
   onUpdate: (updates: Partial<BoardObject>) => void;
   onCommit: () => void;
@@ -18,6 +20,7 @@ interface DraggableObjectProps {
 export default function DraggableObject({
   object,
   isSelected,
+  activeTool,
   onSelect,
   onUpdate,
   onCommit,
@@ -42,6 +45,11 @@ export default function DraggableObject({
 
   const nodeRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Determine if this object is interactive based on the active layer tool
+  // 'select' allows universal access. Otherwise, only objects matching the active layer tool can be hit.
+  // Note: 'pen' tool is for drawing, so we keep objects non-interactive in 'pen' mode to prioritize drawing on the canvas.
+  const isInteractive = activeTool === 'select' || (activeTool === (object.type as string));
 
   // Auto-resize height for text boxes based on content
   useEffect(() => {
@@ -182,7 +190,7 @@ export default function DraggableObject({
   }, [isDragging, isResizing, isRotating, onUpdate, onCommit, object.type]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (isEditing) return;
+    if (isEditing || !isInteractive) return;
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     
@@ -208,7 +216,7 @@ export default function DraggableObject({
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
-    if (object.type === 'text') {
+    if (object.type === 'text' && isInteractive) {
       setIsEditing(true);
       onSelect();
     }
@@ -244,7 +252,8 @@ export default function DraggableObject({
       ref={nodeRef}
       className={cn(
         "absolute cursor-move group select-none transition-shadow touch-none",
-        isSelected ? "ring-2 ring-primary shadow-xl z-[9999]" : "hover:ring-1 hover:ring-primary/50",
+        !isInteractive && "pointer-events-none opacity-80",
+        isSelected ? "ring-2 ring-primary shadow-xl z-[9999] opacity-100" : "hover:ring-1 hover:ring-primary/50",
         isEditing && "cursor-text"
       )}
       style={{
@@ -314,17 +323,17 @@ export default function DraggableObject({
       {isSelected && !isEditing && (
         <>
           <div 
-            className="object-handle -right-2 -bottom-2 cursor-nwse-resize md:block hidden" 
+            className="object-handle -right-2 -bottom-2 cursor-nwse-resize md:block hidden pointer-events-auto" 
             onPointerDown={handleResizeDown}
           />
           <div 
-            className="rotation-handle -top-8 left-1/2 -translate-x-1/2 md:flex hidden items-center justify-center"
+            className="rotation-handle -top-8 left-1/2 -translate-x-1/2 md:flex hidden items-center justify-center pointer-events-auto"
             onPointerDown={handleRotateDown}
           >
             <RotateCcw className="w-3 h-3 text-white" />
           </div>
           
-          <div className="absolute -top-12 right-0 flex gap-1 bg-white border border-border rounded-lg shadow-lg p-1">
+          <div className="absolute -top-12 right-0 flex gap-1 bg-white border border-border rounded-lg shadow-lg p-1 pointer-events-auto">
             <button 
               onPointerDown={(e) => e.stopPropagation()}
               onClick={onRemove}
