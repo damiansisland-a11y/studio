@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -12,9 +11,7 @@ import {
   MousePointer2,
   Upload,
   Link as LinkIcon,
-  Cloud,
-  Undo2,
-  Redo2
+  Cloud
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -52,10 +49,6 @@ interface ToolbarProps {
   onPenWidthChange: (width: number) => void;
   selectedObject: BoardObject | null;
   onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
-  onUndo: () => void;
-  onRedo: () => void;
-  canUndo: boolean;
-  canRedo: boolean;
 }
 
 const EMOJI_DATA = [
@@ -136,7 +129,7 @@ const EMOJI_DATA = [
       { char: '🏛', keywords: 'classical building' }, { char: '🧪', keywords: 'test tube chemistry' },
       { char: '🧬', keywords: 'dna' }, { char: '🧠', keywords: 'brain' },
       { char: '💻', keywords: 'laptop' }, { char: '🖥', keywords: 'desktop' },
-      { char: '🖨', keywords: 'printer' }, { char: '⌨️', keywords: 'keyboard' },
+      { char: '🖨', keywords: 'printer' }, { char: '⌨️', keyboard: 'keyboard' },
       { char: '🖱', keywords: 'computer mouse' }
     ] 
   },
@@ -159,11 +152,7 @@ export default function Toolbar({
   penWidth,
   onPenWidthChange,
   selectedObject,
-  onUpdateObject,
-  onUndo,
-  onRedo,
-  canUndo,
-  canRedo
+  onUpdateObject
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
@@ -225,41 +214,6 @@ export default function Toolbar({
       <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[10000] pointer-events-none">
         {/* Main Toolbar */}
         <div className="flex flex-col gap-3 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px] pointer-events-auto">
-          {/* History Controls */}
-          <div className="flex flex-col gap-2 mb-2 border-b border-border pb-3">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={onUndo}
-                  disabled={!canUndo}
-                  className={cn(
-                    "w-14 h-10 flex items-center justify-center rounded-lg transition-colors border border-border",
-                    canUndo ? "bg-white text-primary hover:bg-primary/10" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                  )}
-                >
-                  <Undo2 className="w-5 h-5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Undo</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={onRedo}
-                  disabled={!canRedo}
-                  className={cn(
-                    "w-14 h-10 flex items-center justify-center rounded-lg transition-colors border border-border",
-                    canRedo ? "bg-white text-primary hover:bg-primary/10" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                  )}
-                >
-                  <Redo2 className="w-5 h-5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Redo</TooltipContent>
-            </Tooltip>
-          </div>
-
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -392,7 +346,7 @@ export default function Toolbar({
                     <span className="text-[10px] font-bold uppercase">Emoji</span>
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[450px] p-0 overflow-hidden">
+                <DialogContent className="sm:max-[450px] p-0 overflow-hidden">
                   <div className="p-4 border-b bg-muted/30">
                     <DialogHeader className="mb-4">
                       <DialogTitle className="flex items-center gap-2">
@@ -441,7 +395,7 @@ export default function Toolbar({
           </Tooltip>
         </div>
 
-        {/* Settings Toolbar - Appears for Pen OR when a Text object is selected */}
+        {/* Settings Toolbar */}
         {showSettingsToolbar && (
           <div className="w-[160px] bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-in slide-in-from-top-4 duration-300 pointer-events-auto">
             <div className="space-y-3">

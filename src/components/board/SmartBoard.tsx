@@ -1,10 +1,10 @@
-
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { BoardObject, BoardObjectType } from '@/lib/types';
 import BoardCanvas from './BoardCanvas';
 import Toolbar from './Toolbar';
+import HistoryToolbar from './HistoryToolbar';
 import { useToast } from '@/hooks/use-toast';
 
 export type ToolType = 'select' | 'pen';
@@ -83,7 +83,7 @@ export default function SmartBoard() {
       rotation: 0,
       fontSize,
       zIndex: nextZIndex.current++,
-      color: extra?.color || penColor,
+      color: extra?.color || (type === 'text' || type === 'path' ? penColor : undefined),
       strokeWidth: extra?.strokeWidth || penWidth,
       ...extra
     };
@@ -99,9 +99,6 @@ export default function SmartBoard() {
   }, []);
 
   const commitUpdate = useCallback(() => {
-    // Only record if something actually changed (captured at start of drag in child components)
-    // For simplicity in this prototype, we'll record history just before the state change 
-    // when triggered by a "commit" signal from the draggable object.
     recordAction(objects);
   }, [objects, recordAction]);
 
@@ -153,6 +150,9 @@ export default function SmartBoard() {
         onPenWidthChange={setPenWidth}
         selectedObject={selectedObject}
         onUpdateObject={updateObject}
+      />
+
+      <HistoryToolbar 
         onUndo={undo}
         onRedo={redo}
         canUndo={past.length > 0}
