@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
@@ -204,8 +205,8 @@ export default function SmartBoard() {
       setIsFreezing(true);
       
       // 2. Wait for React to process state change and for browser to paint
-      // We use a longer timeout and multiple RAFs to ensure all selection boxes/handles are hidden
-      await new Promise(r => setTimeout(r, 600));
+      // We use multiple RAFs to ensure all selection boxes/handles are definitely hidden
+      await new Promise(r => setTimeout(r, 800));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       // 3. Capture the board content

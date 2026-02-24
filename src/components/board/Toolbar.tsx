@@ -212,11 +212,11 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
-      // We simulate a search by providing a few results using LoremFlickr
-      // This ensures we get different images for the same keyword
-      const keyword = encodeURIComponent(query.trim());
+      // Use LoremFlickr with a more robust keyword matching system
+      // Replacing spaces with commas for their multi-tag support
+      const tags = query.trim().replace(/\s+/g, ',');
       const results = [1, 2, 3, 4, 5, 6].map(seed => 
-        `https://loremflickr.com/800/600/${keyword}?lock=${Math.floor(Math.random() * 1000) + seed}`
+        `https://loremflickr.com/800/600/${tags}?lock=${seed + Math.floor(Math.random() * 500)}`
       );
       
       if (target === 'board') setImageSearchResults(results);
