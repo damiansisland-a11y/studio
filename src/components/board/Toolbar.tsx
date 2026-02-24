@@ -202,14 +202,14 @@ export default function Toolbar({
       setIsBgDialogOpen(false);
       setAiPrompt('');
       toast({
-        title: "Background Ready",
-        description: "Your board theme has been updated.",
+        title: "Background Updated",
+        description: "AI found a matching theme for your lesson.",
       });
     } catch (err: any) {
       toast({
         variant: "destructive",
         title: "Search Failed",
-        description: err.message || "Try another topic.",
+        description: "Could not find a matching theme. Try a different topic.",
       });
     } finally {
       setIsAiGenerating(false);
