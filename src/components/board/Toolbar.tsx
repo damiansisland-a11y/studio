@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -11,7 +12,9 @@ import {
   MousePointer2,
   Upload,
   Link as LinkIcon,
-  Cloud
+  Cloud,
+  Undo2,
+  Redo2
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -49,6 +52,10 @@ interface ToolbarProps {
   onPenWidthChange: (width: number) => void;
   selectedObject: BoardObject | null;
   onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 const EMOJI_DATA = [
@@ -100,7 +107,7 @@ const EMOJI_DATA = [
       { char: '🤠', keywords: 'cowboy' }, { char: '😈', keywords: 'smiling devil' },
       { char: '👿', keywords: 'angry devil' }, { char: '👹', keywords: 'ogre' },
       { char: '👺', keywords: 'goblin' }, { char: '🤡', keywords: 'clown' },
-      { char: '💩', keywords: 'poop' }, { char: '👻', keywords: 'ghost' },
+      { char: '💩', keywords: 'poop' }, { char: 'ghost', keywords: 'ghost' },
       { char: '💀', keywords: 'skull' }, { char: '👽', keywords: 'alien' },
       { char: '👾', keywords: 'alien monster' }, { char: '🤖', keywords: 'robot' },
       { char: '🎃', keywords: 'pumpkin jack' }
@@ -152,7 +159,11 @@ export default function Toolbar({
   penWidth,
   onPenWidthChange,
   selectedObject,
-  onUpdateObject
+  onUpdateObject,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo
 }: ToolbarProps) {
   const [imageUrl, setImageUrl] = useState('');
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
@@ -213,7 +224,42 @@ export default function Toolbar({
     <TooltipProvider delayDuration={200}>
       <div className="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-[10000] pointer-events-none">
         {/* Main Toolbar */}
-        <div className="flex flex-col gap-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px] pointer-events-auto">
+        <div className="flex flex-col gap-3 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 w-[80px] pointer-events-auto">
+          {/* History Controls */}
+          <div className="flex flex-col gap-2 mb-2 border-b border-border pb-3">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={onUndo}
+                  disabled={!canUndo}
+                  className={cn(
+                    "w-14 h-10 flex items-center justify-center rounded-lg transition-colors border border-border",
+                    canUndo ? "bg-white text-primary hover:bg-primary/10" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                  )}
+                >
+                  <Undo2 className="w-5 h-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Undo</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={onRedo}
+                  disabled={!canRedo}
+                  className={cn(
+                    "w-14 h-10 flex items-center justify-center rounded-lg transition-colors border border-border",
+                    canRedo ? "bg-white text-primary hover:bg-primary/10" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                  )}
+                >
+                  <Redo2 className="w-5 h-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Redo</TooltipContent>
+            </Tooltip>
+          </div>
+
           <Tooltip>
             <TooltipTrigger asChild>
               <button

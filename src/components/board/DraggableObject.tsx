@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -10,6 +11,7 @@ interface DraggableObjectProps {
   isSelected: boolean;
   onSelect: () => void;
   onUpdate: (updates: Partial<BoardObject>) => void;
+  onCommit: () => void;
   onRemove: () => void;
 }
 
@@ -18,6 +20,7 @@ export default function DraggableObject({
   isSelected,
   onSelect,
   onUpdate,
+  onCommit,
   onRemove,
 }: DraggableObjectProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -156,11 +159,14 @@ export default function DraggableObject({
     };
 
     const handlePointerUp = (e: PointerEvent) => {
+      const wasActive = isDragging || isResizing || isRotating || activePointers.current.size === 2;
+      
       activePointers.current.delete(e.pointerId);
-      if (activePointers.current.size < 2) {
+      if (activePointers.current.size === 0 && wasActive) {
         setIsDragging(false);
         setIsResizing(false);
         setIsRotating(false);
+        onCommit(); // Signal history save when user interaction ends
       }
     };
 
@@ -173,7 +179,7 @@ export default function DraggableObject({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [isDragging, isResizing, isRotating, onUpdate, object.type]);
+  }, [isDragging, isResizing, isRotating, onUpdate, onCommit, object.type]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (isEditing) return;
@@ -229,6 +235,7 @@ export default function DraggableObject({
   };
 
   const handleBlur = () => {
+    if (isEditing) onCommit(); // Record history when text editing ends
     setIsEditing(false);
   };
 
@@ -337,6 +344,7 @@ export default function DraggableObject({
                     } else {
                       onUpdate({ fontSize: newFontSize });
                     }
+                    onCommit();
                   }}
                   className="p-2 hover:bg-primary/10 rounded-md text-primary"
                 >
@@ -352,6 +360,7 @@ export default function DraggableObject({
                     } else {
                       onUpdate({ fontSize: newFontSize });
                     }
+                    onCommit();
                   }}
                   className="p-2 hover:bg-primary/10 rounded-md text-primary"
                 >

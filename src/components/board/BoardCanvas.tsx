@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef, useCallback } from 'react';
@@ -13,6 +14,7 @@ interface BoardCanvasProps {
   penWidth: number;
   onSelect: (id: string | null) => void;
   onUpdate: (id: string, updates: Partial<BoardObject>) => void;
+  onCommit: () => void;
   onRemove: (id: string) => void;
   onAddPath: (pathData: string, bounds: { x: number; y: number; width: number; height: number }) => void;
 }
@@ -25,6 +27,7 @@ export default function BoardCanvas({
   penWidth,
   onSelect,
   onUpdate,
+  onCommit,
   onRemove,
   onAddPath,
 }: BoardCanvasProps) {
@@ -127,6 +130,7 @@ export default function BoardCanvas({
           isSelected={selectedId === obj.id}
           onSelect={() => onSelect(obj.id)}
           onUpdate={(updates) => onUpdate(obj.id, updates)}
+          onCommit={onCommit}
           onRemove={() => onRemove(obj.id)}
         />
       ))}
