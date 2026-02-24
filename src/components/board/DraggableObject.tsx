@@ -40,6 +40,7 @@ export default function DraggableObject({
   const nodeRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Auto-resize height for text boxes based on content
   useEffect(() => {
     if (object.type === 'text' && textareaRef.current && !isResizing) {
       const textarea = textareaRef.current;
@@ -54,6 +55,24 @@ export default function DraggableObject({
       }
     }
   }, [object.content, object.fontSize, object.width, object.type, isResizing, onUpdate, object.height]);
+
+  // Focus and select text when entering editing mode
+  useEffect(() => {
+    if (isEditing && textareaRef.current) {
+      textareaRef.current.focus();
+      textareaRef.current.setSelectionRange(
+        textareaRef.current.value.length,
+        textareaRef.current.value.length
+      );
+    }
+  }, [isEditing]);
+
+  // Auto-enter editing mode for newly created empty text objects
+  useEffect(() => {
+    if (object.type === 'text' && object.content === '' && isSelected) {
+      setIsEditing(true);
+    }
+  }, []);
 
   const getDist = (p1: { x: number, y: number }, p2: { x: number, y: number }) => {
     return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
@@ -155,16 +174,6 @@ export default function DraggableObject({
       window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [isDragging, isResizing, isRotating, onUpdate, object.type]);
-
-  useEffect(() => {
-    if (isEditing && textareaRef.current) {
-      textareaRef.current.focus();
-      textareaRef.current.setSelectionRange(
-        textareaRef.current.value.length,
-        textareaRef.current.value.length
-      );
-    }
-  }, [isEditing]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (isEditing) return;
