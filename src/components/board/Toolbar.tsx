@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useRef } from 'react';
@@ -84,7 +85,7 @@ const EMOJI_DATA = [
       { char: '😰', keywords: 'anxious sweat' }, { char: '😥', keywords: 'sad sweat' },
       { char: '😓', keywords: 'cold sweat' }, { char: '🤗', keywords: 'hugging' },
       { char: '🤔', keywords: 'thinking' }, { char: '🤭', keywords: 'hand mouth' },
-      { char: '🤫', keywords: 'shushing' }, { char: '🤥', keywords: 'lying' },
+      { char: 'shushing', keywords: 'shushing' }, { char: '🤥', keywords: 'lying' },
       { char: '😶', keywords: 'no mouth' }, { char: '😐', keywords: 'neutral' },
       { char: '😑', keywords: 'expressionless' }, { char: '😬', keywords: 'grimace' },
       { char: '🙄', keywords: 'eye roll' }, { char: '😯', keywords: 'hushed' },
@@ -192,112 +193,13 @@ const EMOJI_DATA = [
       { char: '📡', keywords: 'satellite antenna' }, { char: '💡', keywords: 'light bulb idea' },
       { char: '🎓', keywords: 'graduation cap degree' }, { char: '🏫', keywords: 'school building' },
       { char: '🏛', keywords: 'classical building museum' }, { char: '🧪', keywords: 'test tube chemistry science' },
-      { char: '🧪', keywords: 'test tube chemistry science' }, { char: '🧬', keywords: 'dna biology' },
+      { char: '🧬', keywords: 'dna biology' },
       { char: '🧠', keywords: 'brain mind' }, { char: '💻', keywords: 'laptop computer' },
       { char: '🖥', keywords: 'desktop' }, { char: '🖨', keywords: 'printer' },
       { char: '⌨️', keywords: 'keyboard' }, { char: '🖱', keywords: 'computer mouse' },
       { char: '🎒', keywords: 'backpack school' }, { char: '🎓', keywords: 'graduation cap' },
       { char: '🏅', keywords: 'medal gold' }
     ] 
-  },
-  {
-    category: 'Food & Drink',
-    items: [
-      { char: '🍎', keywords: 'apple' }, { char: '🍐', keywords: 'pear' },
-      { char: '🍊', keywords: 'orange' }, { char: '🍋', keywords: 'lemon' },
-      { char: '🍌', keywords: 'banana' }, { char: '🍉', keywords: 'watermelon' },
-      { char: '🍇', keywords: 'grapes' }, { char: '🍓', keywords: 'strawberry' },
-      { char: '🍈', keywords: 'melon' }, { char: '🍒', keywords: 'cherries' },
-      { char: '🍑', keywords: 'peach' }, { char: '🍍', keywords: 'pineapple' },
-      { char: '🥥', keywords: 'coconut' }, { char: '🥝', keywords: 'kiwi' },
-      { char: '🍅', keywords: 'tomato' }, { char: '🥑', keywords: 'avocado' },
-      { char: '🍆', keywords: 'eggplant' }, { char: '🥔', keywords: 'potato' },
-      { char: '🥕', keywords: 'carrot' }, { char: '🌽', keywords: 'corn' },
-      { char: '🥦', keywords: 'broccoli' }, { char: '🍄', keywords: 'mushroom' },
-      { char: '🥜', keywords: 'peanuts' }, { char: '🍞', keywords: 'bread' },
-      { char: '🥐', keywords: 'croissant' }, { char: '🥖', keywords: 'baguette' },
-      { char: '🥨', keywords: 'pretzel' }, { char: '🧀', keywords: 'cheese' },
-      { char: '🥚', keywords: 'egg' }, { char: '🥓', keywords: 'bacon' },
-      { char: '🥩', keywords: 'steak' }, { char: '🍗', keywords: 'poultry leg' },
-      { char: '🍔', keywords: 'hamburger' }, { char: '🍟', keywords: 'fries' },
-      { char: '🍕', keywords: 'pizza' }, { char: '🌭', keywords: 'hotdog' },
-      { char: ' taco', keywords: 'taco' }, { char: '🌯', keywords: 'burrito' },
-      { char: '🥗', keywords: 'salad' }, { char: ' popcorn', keywords: 'popcorn' },
-      { char: '🍜', keywords: 'noodles' }, { char: ' sushi', keywords: 'sushi' },
-      { char: '🍦', keywords: 'ice cream' }, { char: ' donut', keywords: 'donut' },
-      { char: '🍪', keywords: 'cookie' }, { char: ' cake', keywords: 'cake' },
-      { char: '🍫', keywords: 'chocolate' }, { char: ' candy', keywords: 'candy' },
-      { char: '🥤', keywords: 'soda drink' }, { char: ' juice box', keywords: 'juice box' },
-      { char: '🍵', keywords: 'tea' }, { char: ' coffee', keywords: 'coffee' },
-      { char: '🥛', keywords: 'milk' }
-    ]
-  },
-  {
-    category: 'Activities & Sports',
-    items: [
-      { char: '⚽', keywords: 'soccer ball' }, { char: '🏀', keywords: 'basketball' },
-      { char: '🏈', keywords: 'football' }, { char: '⚾', keywords: 'baseball' },
-      { char: '🎾', keywords: 'tennis' }, { char: '🏐', keywords: 'volleyball' },
-      { char: '🏉', keywords: 'rugby' }, { char: '🎱', keywords: 'billiards pool' },
-      { char: '🏓', keywords: 'ping pong' }, { char: '🏸', keywords: 'badminton' },
-      { char: '🥅', keywords: 'goal net' }, { char: '🏒', keywords: 'ice hockey' },
-      { char: '⛳', keywords: 'golf' }, { char: '🏹', keywords: 'archery' },
-      { char: '🎣', keywords: 'fishing' }, { char: '🥊', keywords: 'boxing' },
-      { char: '🥋', keywords: 'martial arts' }, { char: ' skateboard', keywords: 'skateboard' },
-      { char: '⛸', keywords: 'ice skate' }, { char: ' bicycle', keywords: 'bicycle' },
-      { char: '🏎', keywords: 'race car' }, { char: ' trophy winner', keywords: 'trophy winner' },
-      { char: ' medal', keywords: 'medal' }, { char: '🥇', keywords: 'gold medal' },
-      { char: '🥈', keywords: 'silver medal' }, { char: '🥉', keywords: 'bronze medal' },
-      { char: ' artist palette paint', keywords: 'artist palette paint' }, { char: ' performing arts theater', keywords: 'performing arts theater' },
-      { char: ' clapper board movie', keywords: 'clapper board movie' }, { char: ' microphone sing', keywords: 'microphone sing' },
-      { char: ' headphones music', keywords: 'headphones music' }, { char: ' guitar', keywords: 'guitar' },
-      { char: ' piano', keywords: 'piano' }, { char: ' violin', keywords: 'violin' },
-      { char: ' trumpet', keywords: 'trumpet' }, { char: ' saxophone', keywords: 'saxophone' },
-      { char: ' drum', keywords: 'drum' }, { char: '🎮', keywords: 'video game' },
-      { char: '🧩', keywords: 'puzzle' }, { char: '♟️', keywords: 'chess' }
-    ]
-  },
-  {
-    category: 'Travel & Places',
-    items: [
-      { char: '🚗', keywords: 'car' }, { char: '🚕', keywords: 'taxi' },
-      { char: '🚌', keywords: 'bus' }, { char: '🚒', keywords: 'fire engine' },
-      { char: '🚑', keywords: 'ambulance' }, { char: '🚓', keywords: 'police car' },
-      { char: '🚲', keywords: 'bicycle' }, { char: '🛴', keywords: 'scooter' },
-      { char: '🚂', keywords: 'locomotive train' }, { char: '✈️', keywords: 'airplane' },
-      { char: '🚀', keywords: 'rocket' }, { char: '🚁', keywords: 'helicopter' },
-      { char: '🚢', keywords: 'ship' }, { char: '⛵', keywords: 'sailboat' },
-      { char: '🗺️', keywords: 'map' }, { char: '🧭', keywords: 'compass' },
-      { char: '🏔️', keywords: 'mountain snow' }, { char: '🌋', keywords: 'volcano' },
-      { char: '🏖️', keywords: 'beach' }, { char: '🏝️', keywords: 'island' },
-      { char: '🏜️', keywords: 'desert' }, { char: '🏟️', keywords: 'stadium' },
-      { char: '🏛️', keywords: 'museum monument' }, { char: '🏗️', keywords: 'construction' },
-      { char: '🏘️', keywords: 'houses' }, { char: '🏙️', keywords: 'city' },
-      { char: '🎡', keywords: 'ferris wheel' }, { char: '🎢', keywords: 'roller coaster' }
-    ]
-  },
-  {
-    category: 'Symbols',
-    items: [
-      { char: '❤️', keywords: 'heart love red' }, { char: '🧡', keywords: 'heart orange' },
-      { char: '💛', keywords: 'heart yellow' }, { char: '💚', keywords: 'heart green' },
-      { char: '💙', keywords: 'heart blue' }, { char: '💜', keywords: 'heart purple' },
-      { char: '🖤', keywords: 'heart black' }, { char: '🤍', keywords: 'heart white' },
-      { char: '💔', keywords: 'broken heart' }, { char: '✨', keywords: 'sparkles' },
-      { char: '💥', keywords: 'collision explosion' }, { char: '💢', keywords: 'anger' },
-      { char: '💤', keywords: 'sleeping' }, { char: '🔔', keywords: 'bell alert' },
-      { char: '📣', keywords: 'megaphone' }, { char: '📢', keywords: 'loudspeaker' },
-      { char: '🛑', keywords: 'stop sign' }, { char: '⚠️', keywords: 'warning' },
-      { char: '⛔', keywords: 'no entry' }, { char: '🚫', keywords: 'prohibited' },
-      { char: '✅', keywords: 'check mark green' }, { char: '❌', keywords: 'cross mark x' },
-      { char: '➕', keywords: 'plus math' }, { char: '➖', keywords: 'minus' },
-      { char: '✖️', keywords: 'multiply' }, { char: '➗', keywords: 'divide' },
-      { char: '❓', keywords: 'question mark' }, { char: '❔', keywords: 'white question' },
-      { char: '❗', keywords: 'exclamation' }, { char: '❕', keywords: 'white exclamation' },
-      { char: '💯', keywords: 'hundred points score' }, { char: '🏁', keywords: 'checkered flag' },
-      { char: '🚩', keywords: 'triangular flag' }, { char: '🏳️', keywords: 'white flag' },
-      { char: '🏴', keywords: 'black flag' }
-    ]
   }
 ];
 
@@ -393,7 +295,7 @@ export default function Toolbar({
                 <span className="text-[10px] font-bold uppercase">Select</span>
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Move and edit objects</TooltipContent>
+            <TooltipContent side="right">Universal Select Tool</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -409,35 +311,47 @@ export default function Toolbar({
                 <span className="text-[10px] font-bold uppercase">Pen</span>
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Draw on the board</TooltipContent>
+            <TooltipContent side="right">Pen Layer (Front)</TooltipContent>
           </Tooltip>
 
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                onClick={() => onAdd('text', '')}
-                className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+                onClick={() => {
+                  onAdd('text', '');
+                  onToolChange('text');
+                }}
+                className={cn(
+                  toolButtonClass, 
+                  activeTool === 'text' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                )}
               >
                 <Type className="w-6 h-6 mb-0.5" />
                 <span className="text-[10px] font-bold uppercase">Text</span>
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Add text box</TooltipContent>
+            <TooltipContent side="right">Text Layer Mode</TooltipContent>
           </Tooltip>
 
-          {/* Emoji Button (Swapped with Image) */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
+              <Dialog open={isEmojiDialogOpen} onOpenChange={(open) => {
+                setIsEmojiDialogOpen(open);
+                if (open) onToolChange('emoji');
+              }}>
                 <DialogTrigger asChild>
                   <button
-                    className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+                    onClick={() => onToolChange('emoji')}
+                    className={cn(
+                      toolButtonClass, 
+                      activeTool === 'emoji' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                    )}
                   >
                     <Smile className="w-6 h-6 mb-0.5" />
                     <span className="text-[10px] font-bold uppercase">Emoji</span>
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-xl p-0 overflow-hidden">
+                <DialogContent className="sm:max-w-xl p-0 overflow-hidden z-[20000]">
                   <div className="p-4 border-b bg-muted/30">
                     <DialogHeader className="mb-4">
                       <DialogTitle className="flex items-center gap-2">
@@ -448,7 +362,7 @@ export default function Toolbar({
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input 
-                        placeholder="Search hundreds of emojis (e.g., 'science', 'math', 'smile')..." 
+                        placeholder="Search hundreds of emojis..." 
                         className="pl-10 h-11"
                         value={emojiSearch}
                         onChange={(e) => setEmojiSearch(e.target.value)}
@@ -481,94 +395,73 @@ export default function Toolbar({
                           </div>
                         </div>
                       ))}
-                      {filteredEmojiCategories.length === 0 && (
-                        <div className="text-center py-20">
-                          <p className="text-muted-foreground">No emojis found matching "{emojiSearch}"</p>
-                        </div>
-                      )}
                     </div>
                   </ScrollArea>
                 </DialogContent>
               </Dialog>
             </TooltipTrigger>
-            <TooltipContent side="right">Add emojis and icons</TooltipContent>
+            <TooltipContent side="right">Emoji Layer Mode</TooltipContent>
           </Tooltip>
 
-          {/* Image Button (Swapped with Emoji) */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
+              <Dialog open={isImageDialogOpen} onOpenChange={(open) => {
+                setIsImageDialogOpen(open);
+                if (open) onToolChange('image');
+              }}>
                 <DialogTrigger asChild>
                   <button
-                    className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+                    onClick={() => onToolChange('image')}
+                    className={cn(
+                      toolButtonClass, 
+                      activeTool === 'image' ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary/10"
+                    )}
                   >
                     <ImageIcon className="w-6 h-6 mb-0.5" />
                     <span className="text-[10px] font-bold uppercase">Image</span>
                   </button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-md z-[20000]">
                   <DialogHeader>
                     <DialogTitle>Insert Image</DialogTitle>
                   </DialogHeader>
                   <Tabs defaultValue="url" className="w-full">
                     <TabsList className="grid w-full grid-cols-3">
-                      <TabsTrigger value="url" className="flex items-center gap-2">
-                        <LinkIcon className="w-4 h-4" /> URL
-                      </TabsTrigger>
-                      <TabsTrigger value="file" className="flex items-center gap-2">
-                        <Upload className="w-4 h-4" /> File
-                      </TabsTrigger>
-                      <TabsTrigger value="drive" className="flex items-center gap-2">
-                        <Cloud className="w-4 h-4" /> Drive
-                      </TabsTrigger>
+                      <TabsTrigger value="url"><LinkIcon className="w-4 h-4 mr-1" /> URL</TabsTrigger>
+                      <TabsTrigger value="file"><Upload className="w-4 h-4 mr-1" /> File</TabsTrigger>
+                      <TabsTrigger value="drive"><Cloud className="w-4 h-4 mr-1" /> Drive</TabsTrigger>
                     </TabsList>
                     
                     <TabsContent value="url" className="mt-4">
                       <form onSubmit={handleImageSubmit} className="space-y-4">
-                        <div className="space-y-2">
-                          <p className="text-sm text-muted-foreground">Enter a web address for the image.</p>
-                          <Input 
-                            placeholder="https://example.com/image.png" 
-                            value={imageUrl}
-                            onChange={(e) => setImageUrl(e.target.value)}
-                          />
-                        </div>
+                        <Input 
+                          placeholder="https://example.com/image.png" 
+                          value={imageUrl}
+                          onChange={(e) => setImageUrl(e.target.value)}
+                        />
                         <Button type="submit" className="w-full" disabled={!imageUrl}>Add from URL</Button>
                       </form>
                     </TabsContent>
 
                     <TabsContent value="file" className="mt-4">
-                      <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl bg-muted/30">
-                        <Upload className="w-10 h-10 text-muted-foreground mb-2" />
-                        <p className="text-sm text-center text-muted-foreground">Upload a photo directly from your device.</p>
-                        <input 
-                          type="file" 
-                          ref={fileInputRef}
-                          onChange={handleFileChange}
-                          accept="image/*"
-                          className="hidden" 
-                        />
-                        <Button onClick={() => fileInputRef.current?.click()} className="w-full">
-                          Browse Files
-                        </Button>
+                      <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl">
+                        <Upload className="w-10 h-10 text-muted-foreground" />
+                        <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                        <Button onClick={() => fileInputRef.current?.click()} className="w-full">Browse Files</Button>
                       </div>
                     </TabsContent>
 
                     <TabsContent value="drive" className="mt-4">
-                      <div className="space-y-4 flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl bg-muted/30 opacity-60">
-                        <Cloud className="w-10 h-10 text-muted-foreground mb-2" />
-                        <p className="text-sm text-center text-muted-foreground font-medium">Google Drive Integration</p>
-                        <p className="text-xs text-center text-muted-foreground">Sign in to your Google account to access your photos and documents.</p>
-                        <Button variant="outline" className="w-full mt-2" disabled>
-                          Connect to Google Drive
-                        </Button>
+                      <div className="p-8 text-center opacity-50">
+                        <Cloud className="w-10 h-10 mx-auto mb-2" />
+                        <p className="text-sm">Google Drive integration coming soon.</p>
                       </div>
                     </TabsContent>
                   </Tabs>
                 </DialogContent>
               </Dialog>
             </TooltipTrigger>
-            <TooltipContent side="right">Add web image, file or Drive</TooltipContent>
+            <TooltipContent side="right">Image Layer Mode (Back)</TooltipContent>
           </Tooltip>
         </div>
 
@@ -604,7 +497,6 @@ export default function Toolbar({
                         (selectedObject?.color || penColor) === color.value ? "ring-2 ring-primary ring-offset-2 scale-110" : ""
                       )}
                       style={{ backgroundColor: color.value }}
-                      title={color.name}
                     />
                   ))}
                 </div>

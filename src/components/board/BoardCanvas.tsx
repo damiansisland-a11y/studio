@@ -99,6 +99,12 @@ export default function BoardCanvas({
     points.current = [];
   };
 
+  const getCursor = () => {
+    if (activeTool === 'pen') return 'crosshair';
+    if (activeTool === 'select') return 'default';
+    return 'pointer';
+  };
+
   return (
     <div 
       ref={containerRef}
@@ -107,7 +113,7 @@ export default function BoardCanvas({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      style={{ cursor: activeTool === 'pen' ? 'crosshair' : 'default' }}
+      style={{ cursor: getCursor() }}
     >
       {/* Background Drawing Layer (Active Path) */}
       {isDrawing && (

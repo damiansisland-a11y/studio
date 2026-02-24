@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useCallback, useRef, useMemo } from 'react';
@@ -7,7 +8,7 @@ import Toolbar from './Toolbar';
 import HistoryToolbar from './HistoryToolbar';
 import { useToast } from '@/hooks/use-toast';
 
-export type ToolType = 'select' | 'pen';
+export type ToolType = 'select' | 'pen' | 'text' | 'emoji' | 'image';
 
 // Define strict layer boundaries for each content type
 const LAYER_Z_INDEX_BASE: Record<BoardObjectType, number> = {
@@ -108,6 +109,11 @@ export default function SmartBoard() {
 
     setObjects((prev) => [...prev, newObject]);
     setSelectedId(id);
+    
+    // Switch to the relevant layer tool for immediate interaction
+    if (type !== 'path') {
+      setActiveTool(type as ToolType);
+    }
   }, [penColor, penWidth, objects, recordAction]);
 
   const updateObject = useCallback((id: string, updates: Partial<BoardObject>) => {
@@ -146,10 +152,25 @@ export default function SmartBoard() {
         penColor={penColor}
         penWidth={penWidth}
         onSelect={(id) => {
+          if (!id) {
+            setSelectedId(null);
+            return;
+          }
+
           if (activeTool === 'select') {
             setSelectedId(id);
-            if (id) bringToFront(id);
+            bringToFront(id);
+          } else if (activeTool === 'text' || activeTool === 'emoji' || activeTool === 'image') {
+            const obj = objects.find(o => o.id === id);
+            // Only allow selection if the object matches the current "layer tool"
+            if (obj && obj.type === activeTool) {
+              setSelectedId(id);
+              bringToFront(id);
+            } else {
+              setSelectedId(null);
+            }
           }
+          // In 'pen' mode, clicking objects does not trigger selection
         }}
         onUpdate={updateObject}
         onCommit={commitUpdate}
