@@ -146,6 +146,7 @@ interface ToolbarProps {
   selectedObject: BoardObject | null;
   onUpdateObject: (id: string, updates: Partial<BoardObject>) => void;
   onClearPen: () => void;
+  onClearBoard: () => void;
   onUpdateBackground: (newBackground: BoardBackground) => void;
   onFreeze: () => void;
 }
@@ -161,6 +162,7 @@ export default function Toolbar({
   selectedObject,
   onUpdateObject,
   onClearPen,
+  onClearBoard,
   onUpdateBackground,
   onFreeze
 }: ToolbarProps) {
@@ -200,15 +202,14 @@ export default function Toolbar({
     else setIsSearchingBg(true);
 
     try {
-      // Mocked high-quality image search results using LoremFlickr with specific keywords
       const cleanTags = query.trim()
         .toLowerCase()
         .replace(/\b(a|an|the|of|in|on|with|some|showing|photo|of)\b/g, '')
         .trim()
         .replace(/\s+/g, ',');
         
-      const results = Array.from({ length: 12 }, (_, i) => {
-        const uniqueId = Math.floor(Math.random() * 1000000) + i;
+      const results = Array.from({ length: 15 }, (_, i) => {
+        const uniqueId = Math.floor(Math.random() * 10000000) + i;
         return `https://loremflickr.com/800/600/${cleanTags}?lock=${uniqueId}`;
       });
       
@@ -507,7 +508,7 @@ export default function Toolbar({
       </Dialog>
 
       <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
-        <DialogContent className="sm:max-w-3xl z-[20000] p-6 overflow-hidden max-h-[90vh]">
+        <DialogContent className="sm:max-w-4xl z-[20000] p-6 overflow-hidden max-h-[90vh]">
           <DialogHeader className="mb-4">
             <DialogTitle className="flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-primary" />
@@ -538,10 +539,10 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="min-h-[300px] w-full border rounded-2xl bg-muted/5 p-4 overflow-hidden relative">
+              <div className="w-full relative">
                 {imageSearchResults.length > 0 ? (
-                  <ScrollArea className="w-full">
-                    <div className="flex flex-row gap-4 pb-4 w-max">
+                  <ScrollArea className="w-full border rounded-2xl bg-muted/5 h-[320px]">
+                    <div className="flex p-4 gap-4" style={{ width: 'max-content' }}>
                       {imageSearchResults.map((url, i) => (
                         <div key={i} className="w-[320px] h-[240px] shrink-0">
                           <button 
@@ -566,10 +567,10 @@ export default function Toolbar({
                         </div>
                       ))}
                     </div>
-                    <ScrollBar orientation="horizontal" className="z-50" />
+                    <ScrollBar orientation="horizontal" />
                   </ScrollArea>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-[240px] text-muted-foreground w-full">
+                  <div className="flex flex-col items-center justify-center h-[320px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                     {isSearchingImage ? (
                       <Loader2 className="w-12 h-12 animate-spin opacity-20" />
                     ) : (
@@ -607,7 +608,7 @@ export default function Toolbar({
       </Dialog>
 
       <Dialog open={isBgDialogOpen} onOpenChange={setIsBgDialogOpen}>
-        <DialogContent className="sm:max-w-3xl z-[20000] p-0 overflow-hidden max-h-[90vh]">
+        <DialogContent className="sm:max-w-4xl z-[20000] p-0 overflow-hidden max-h-[90vh]">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle className="flex items-center gap-2 text-xl">
               <Palette className="w-6 h-6 text-primary" />
@@ -621,20 +622,36 @@ export default function Toolbar({
                   <Snowflake className="w-4 h-4 text-primary" />
                   Smart Management
                 </h4>
-                <Button 
-                  onClick={() => {
-                    onFreeze();
-                    setIsBgDialogOpen(false);
-                  }} 
-                  variant="outline" 
-                  className="w-full justify-start gap-4 h-16 rounded-2xl hover:bg-primary/5 transition-all group"
-                >
-                  <Snowflake className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-                  <div className="text-left">
-                    <p className="font-bold text-sm">Freeze Content</p>
-                    <p className="text-xs text-muted-foreground">Bake all objects into the background to keep the board clean</p>
-                  </div>
-                </Button>
+                <div className="grid grid-cols-2 gap-4">
+                  <Button 
+                    onClick={() => {
+                      onFreeze();
+                      setIsBgDialogOpen(false);
+                    }} 
+                    variant="outline" 
+                    className="justify-start gap-4 h-16 rounded-2xl hover:bg-primary/5 transition-all group"
+                  >
+                    <Snowflake className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
+                    <div className="text-left">
+                      <p className="font-bold text-sm">Freeze Content</p>
+                      <p className="text-[10px] text-muted-foreground line-clamp-1">Bake all objects into background</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    onClick={() => {
+                      onClearBoard();
+                      setIsBgDialogOpen(false);
+                    }} 
+                    variant="outline" 
+                    className="justify-start gap-4 h-16 rounded-2xl hover:bg-destructive/5 transition-all group"
+                  >
+                    <Eraser className="w-6 h-6 text-destructive group-hover:scale-110 transition-transform" />
+                    <div className="text-left">
+                      <p className="font-bold text-sm">Clear Board</p>
+                      <p className="text-[10px] text-muted-foreground line-clamp-1">Remove all objects and drawings</p>
+                    </div>
+                  </Button>
+                </div>
               </div>
 
               <div className="space-y-4">
@@ -658,10 +675,10 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="border rounded-2xl bg-muted/5 p-4 min-h-[220px] overflow-hidden relative">
+                <div className="w-full relative">
                   {bgSearchResults.length > 0 ? (
-                    <ScrollArea className="w-full">
-                      <div className="flex flex-row gap-4 pb-4 w-max">
+                    <ScrollArea className="w-full border rounded-2xl bg-muted/5 h-[260px]">
+                      <div className="flex p-4 gap-4" style={{ width: 'max-content' }}>
                         {bgSearchResults.map((url, i) => (
                           <div key={i} className="w-[240px] h-[180px] shrink-0">
                             <button 
@@ -686,10 +703,10 @@ export default function Toolbar({
                           </div>
                         ))}
                       </div>
-                      <ScrollBar orientation="horizontal" className="z-50" />
+                      <ScrollBar orientation="horizontal" />
                     </ScrollArea>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-[180px] text-muted-foreground w-full">
+                    <div className="flex flex-col items-center justify-center h-[260px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                       <Search className="w-12 h-12 mb-3 opacity-10" />
                       <p className="text-sm">Find the perfect background for your lesson</p>
                     </div>
@@ -760,3 +777,4 @@ export default function Toolbar({
     </TooltipProvider>
   );
 }
+
