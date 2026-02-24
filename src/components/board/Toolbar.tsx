@@ -192,11 +192,12 @@ const EMOJI_DATA = [
       { char: '📡', keywords: 'satellite antenna' }, { char: '💡', keywords: 'light bulb idea' },
       { char: '🎓', keywords: 'graduation cap degree' }, { char: '🏫', keywords: 'school building' },
       { char: '🏛', keywords: 'classical building museum' }, { char: '🧪', keywords: 'test tube chemistry science' },
-      { char: '🧬', keywords: 'dna biology' }, { char: '🧠', keywords: 'brain mind' },
-      { char: '💻', keywords: 'laptop computer' }, { char: '🖥', keywords: 'desktop' },
-      { char: '🖨', keywords: 'printer' }, { char: '⌨️', keyboard: 'keyboard' },
-      { char: '🖱', keywords: 'computer mouse' }, { char: '🎒', keywords: 'backpack school' },
-      { char: '🎓', keywords: 'graduation cap' }, { char: '🏅', keywords: 'medal gold' }
+      { char: '🧪', keywords: 'test tube chemistry science' }, { char: '🧬', keywords: 'dna biology' },
+      { char: '🧠', keywords: 'brain mind' }, { char: '💻', keywords: 'laptop computer' },
+      { char: '🖥', keywords: 'desktop' }, { char: '🖨', keywords: 'printer' },
+      { char: '⌨️', keywords: 'keyboard' }, { char: '🖱', keywords: 'computer mouse' },
+      { char: '🎒', keywords: 'backpack school' }, { char: '🎓', keywords: 'graduation cap' },
+      { char: '🏅', keywords: 'medal gold' }
     ] 
   },
   {
@@ -220,14 +221,14 @@ const EMOJI_DATA = [
       { char: '🥩', keywords: 'steak' }, { char: '🍗', keywords: 'poultry leg' },
       { char: '🍔', keywords: 'hamburger' }, { char: '🍟', keywords: 'fries' },
       { char: '🍕', keywords: 'pizza' }, { char: '🌭', keywords: 'hotdog' },
-      { char: '🌮', keywords: 'taco' }, { char: '🌯', keywords: 'burrito' },
-      { char: '🥗', keywords: 'salad' }, { char: '🍿', keywords: 'popcorn' },
-      { char: '🍜', keywords: 'noodles' }, { char: '🍣', keywords: 'sushi' },
-      { char: '🍦', keywords: 'ice cream' }, { char: '🍩', keywords: 'donut' },
-      { char: '🍪', keywords: 'cookie' }, { char: '🎂', keywords: 'cake' },
-      { char: '🍫', keywords: 'chocolate' }, { char: '🍬', keywords: 'candy' },
-      { char: '🥤', keywords: 'soda drink' }, { char: '🧃', keywords: 'juice box' },
-      { char: '🍵', keywords: 'tea' }, { char: '☕', keywords: 'coffee' },
+      { char: ' taco', keywords: 'taco' }, { char: '🌯', keywords: 'burrito' },
+      { char: '🥗', keywords: 'salad' }, { char: ' popcorn', keywords: 'popcorn' },
+      { char: '🍜', keywords: 'noodles' }, { char: ' sushi', keywords: 'sushi' },
+      { char: '🍦', keywords: 'ice cream' }, { char: ' donut', keywords: 'donut' },
+      { char: '🍪', keywords: 'cookie' }, { char: ' cake', keywords: 'cake' },
+      { char: '🍫', keywords: 'chocolate' }, { char: ' candy', keywords: 'candy' },
+      { char: '🥤', keywords: 'soda drink' }, { char: ' juice box', keywords: 'juice box' },
+      { char: '🍵', keywords: 'tea' }, { char: ' coffee', keywords: 'coffee' },
       { char: '🥛', keywords: 'milk' }
     ]
   },
@@ -242,17 +243,17 @@ const EMOJI_DATA = [
       { char: '🥅', keywords: 'goal net' }, { char: '🏒', keywords: 'ice hockey' },
       { char: '⛳', keywords: 'golf' }, { char: '🏹', keywords: 'archery' },
       { char: '🎣', keywords: 'fishing' }, { char: '🥊', keywords: 'boxing' },
-      { char: '🥋', keywords: 'martial arts' }, { char: '🛹', keywords: 'skateboard' },
-      { char: '⛸', keywords: 'ice skate' }, { char: '🚴', keywords: 'bicycle' },
-      { char: '🏎', keywords: 'race car' }, { char: '🏆', keywords: 'trophy winner' },
-      { char: '🏅', keywords: 'medal' }, { char: '🥇', keywords: 'gold medal' },
+      { char: '🥋', keywords: 'martial arts' }, { char: ' skateboard', keywords: 'skateboard' },
+      { char: '⛸', keywords: 'ice skate' }, { char: ' bicycle', keywords: 'bicycle' },
+      { char: '🏎', keywords: 'race car' }, { char: ' trophy winner', keywords: 'trophy winner' },
+      { char: ' medal', keywords: 'medal' }, { char: '🥇', keywords: 'gold medal' },
       { char: '🥈', keywords: 'silver medal' }, { char: '🥉', keywords: 'bronze medal' },
-      { char: '🎨', keywords: 'artist palette paint' }, { char: '🎭', keywords: 'performing arts theater' },
-      { char: '🎬', keywords: 'clapper board movie' }, { char: '🎤', keywords: 'microphone sing' },
-      { char: '🎧', keywords: 'headphones music' }, { char: '🎸', keywords: 'guitar' },
-      { char: '🎹', keywords: 'piano' }, { char: '🎻', keywords: 'violin' },
-      { char: '🎺', keywords: 'trumpet' }, { char: '🎷', keywords: 'saxophone' },
-      { char: '🥁', keywords: 'drum' }, { char: '🎮', keywords: 'video game' },
+      { char: ' artist palette paint', keywords: 'artist palette paint' }, { char: ' performing arts theater', keywords: 'performing arts theater' },
+      { char: ' clapper board movie', keywords: 'clapper board movie' }, { char: ' microphone sing', keywords: 'microphone sing' },
+      { char: ' headphones music', keywords: 'headphones music' }, { char: ' guitar', keywords: 'guitar' },
+      { char: ' piano', keywords: 'piano' }, { char: ' violin', keywords: 'violin' },
+      { char: ' trumpet', keywords: 'trumpet' }, { char: ' saxophone', keywords: 'saxophone' },
+      { char: ' drum', keywords: 'drum' }, { char: '🎮', keywords: 'video game' },
       { char: '🧩', keywords: 'puzzle' }, { char: '♟️', keywords: 'chess' }
     ]
   },
@@ -424,6 +425,76 @@ export default function Toolbar({
             <TooltipContent side="right">Add text box</TooltipContent>
           </Tooltip>
 
+          {/* Emoji Button (Swapped with Image) */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
+                <DialogTrigger asChild>
+                  <button
+                    className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
+                  >
+                    <Smile className="w-6 h-6 mb-0.5" />
+                    <span className="text-[10px] font-bold uppercase">Emoji</span>
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-xl p-0 overflow-hidden">
+                  <div className="p-4 border-b bg-muted/30">
+                    <DialogHeader className="mb-4">
+                      <DialogTitle className="flex items-center gap-2">
+                        <Smile className="w-5 h-5 text-primary" />
+                        Emoji Library
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input 
+                        placeholder="Search hundreds of emojis (e.g., 'science', 'math', 'smile')..." 
+                        className="pl-10 h-11"
+                        value={emojiSearch}
+                        onChange={(e) => setEmojiSearch(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <ScrollArea className="h-[450px]">
+                    <div className="p-4 space-y-8">
+                      {filteredEmojiCategories.map((category) => (
+                        <div key={category.category}>
+                          <h4 className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+                            <span className="w-8 h-px bg-border"></span>
+                            {category.category}
+                          </h4>
+                          <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
+                            {category.items.map((item) => (
+                              <button
+                                key={item.char}
+                                onClick={() => {
+                                  onAdd('emoji', item.char);
+                                  setIsEmojiDialogOpen(false);
+                                  setEmojiSearch('');
+                                }}
+                                className="text-3xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 hover:scale-110 active:scale-95 transition-all rounded-xl"
+                                title={item.keywords}
+                              >
+                                {item.char}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      {filteredEmojiCategories.length === 0 && (
+                        <div className="text-center py-20">
+                          <p className="text-muted-foreground">No emojis found matching "{emojiSearch}"</p>
+                        </div>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </DialogContent>
+              </Dialog>
+            </TooltipTrigger>
+            <TooltipContent side="right">Add emojis and icons</TooltipContent>
+          </Tooltip>
+
+          {/* Image Button (Swapped with Emoji) */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
@@ -498,74 +569,6 @@ export default function Toolbar({
               </Dialog>
             </TooltipTrigger>
             <TooltipContent side="right">Add web image, file or Drive</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
-                <DialogTrigger asChild>
-                  <button
-                    className={cn(toolButtonClass, "bg-white text-primary hover:bg-primary/10")}
-                  >
-                    <Smile className="w-6 h-6 mb-0.5" />
-                    <span className="text-[10px] font-bold uppercase">Emoji</span>
-                  </button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-xl p-0 overflow-hidden">
-                  <div className="p-4 border-b bg-muted/30">
-                    <DialogHeader className="mb-4">
-                      <DialogTitle className="flex items-center gap-2">
-                        <Smile className="w-5 h-5 text-primary" />
-                        Emoji Library
-                      </DialogTitle>
-                    </DialogHeader>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        placeholder="Search hundreds of emojis (e.g., 'science', 'math', 'smile')..." 
-                        className="pl-10 h-11"
-                        value={emojiSearch}
-                        onChange={(e) => setEmojiSearch(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <ScrollArea className="h-[450px]">
-                    <div className="p-4 space-y-8">
-                      {filteredEmojiCategories.map((category) => (
-                        <div key={category.category}>
-                          <h4 className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
-                            <span className="w-8 h-px bg-border"></span>
-                            {category.category}
-                          </h4>
-                          <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
-                            {category.items.map((item) => (
-                              <button
-                                key={item.char}
-                                onClick={() => {
-                                  onAdd('emoji', item.char);
-                                  setIsEmojiDialogOpen(false);
-                                  setEmojiSearch('');
-                                }}
-                                className="text-3xl w-12 h-12 flex items-center justify-center hover:bg-primary/10 hover:scale-110 active:scale-95 transition-all rounded-xl"
-                                title={item.keywords}
-                              >
-                                {item.char}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                      {filteredEmojiCategories.length === 0 && (
-                        <div className="text-center py-20">
-                          <p className="text-muted-foreground">No emojis found matching "{emojiSearch}"</p>
-                        </div>
-                      )}
-                    </div>
-                  </ScrollArea>
-                </DialogContent>
-              </Dialog>
-            </TooltipTrigger>
-            <TooltipContent side="right">Add emojis and icons</TooltipContent>
           </Tooltip>
         </div>
 
