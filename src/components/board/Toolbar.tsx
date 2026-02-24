@@ -25,11 +25,10 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
-  DialogTrigger 
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Slider } from '@/components/ui/slider';
 import { 
   Tooltip,
@@ -205,6 +204,7 @@ export default function Toolbar({
       
       const results = Array.from({ length: 15 }, (_, i) => {
         const seed = Math.floor(Math.random() * 1000000) + i;
+        // Using /all on loremflickr forces it to match all tags (AND logic).
         return `https://loremflickr.com/800/600/${tags}/all?lock=${seed}`;
       });
       
@@ -455,12 +455,10 @@ export default function Toolbar({
       <Dialog open={isEmojiDialogOpen} onOpenChange={setIsEmojiDialogOpen}>
         <DialogContent className="sm:max-w-xl p-0 overflow-hidden z-[20000]">
           <div className="p-4 border-b bg-muted/30">
-            <DialogHeader className="mb-4">
-              <DialogTitle className="flex items-center gap-2">
-                <Smile className="w-5 h-5 text-primary" />
-                Emoji Library
-              </DialogTitle>
-            </DialogHeader>
+            <div className="flex items-center gap-2 mb-4">
+              <Smile className="w-5 h-5 text-primary" />
+              <h2 className="text-lg font-bold">Emoji Library</h2>
+            </div>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input 
@@ -504,12 +502,10 @@ export default function Toolbar({
 
       <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
         <DialogContent className="sm:max-w-4xl z-[20000] p-6 overflow-hidden max-h-[90vh]">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="flex items-center gap-2">
-              <ImageIcon className="w-5 h-5 text-primary" />
-              Insert Image
-            </DialogTitle>
-          </DialogHeader>
+          <div className="flex items-center gap-2 mb-6">
+            <ImageIcon className="w-5 h-5 text-primary" />
+            <h2 className="text-xl font-bold">Insert Image</h2>
+          </div>
           <Tabs defaultValue="search" className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-6">
               <TabsTrigger value="search" className="flex items-center gap-2"><Search className="w-4 h-4" /> Search</TabsTrigger>
@@ -517,7 +513,7 @@ export default function Toolbar({
               <TabsTrigger value="file" className="flex items-center gap-2"><Upload className="w-4 h-4" /> File</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="search" className="space-y-6 w-full">
+            <TabsContent value="search" className="space-y-6 w-full outline-none">
               <div className="flex items-center gap-2 w-full">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -534,34 +530,31 @@ export default function Toolbar({
                 </Button>
               </div>
               
-              <div className="w-full relative">
+              <div className="w-full relative overflow-hidden">
                 {imageSearchResults.length > 0 ? (
-                  <div className="w-full overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border">
-                    <div className="flex p-4 gap-4 w-max">
-                      {imageSearchResults.map((url, i) => (
-                        <div key={i} className="w-[320px] h-[240px] shrink-0">
-                          <button 
-                            onClick={() => {
-                              onAdd('image', url);
-                              setIsImageDialogOpen(false);
-                              setImageSearchResults([]);
-                              setImageSearchQuery('');
-                            }}
-                            className="relative w-full h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white"
-                          >
-                            <img 
-                              src={url} 
-                              alt="Search result" 
-                              className="w-full h-full object-cover transition-transform group-hover:scale-105" 
-                              loading="lazy"
-                            />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <Check className="text-white w-12 h-12" />
-                            </div>
-                          </button>
+                  <div className="flex flex-row flex-nowrap overflow-x-auto pb-4 gap-4 w-full snap-x scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border p-4">
+                    {imageSearchResults.map((url, i) => (
+                      <button 
+                        key={i}
+                        onClick={() => {
+                          onAdd('image', url);
+                          setIsImageDialogOpen(false);
+                          setImageSearchResults([]);
+                          setImageSearchQuery('');
+                        }}
+                        className="relative w-[320px] h-[240px] shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-lg bg-white snap-start"
+                      >
+                        <img 
+                          src={url} 
+                          alt="Search result" 
+                          className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                          <Check className="text-white w-12 h-12" />
                         </div>
-                      ))}
-                    </div>
+                      </button>
+                    ))}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-[320px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
@@ -570,7 +563,7 @@ export default function Toolbar({
                     ) : (
                       <>
                         <ImageIcon className="w-16 h-16 mb-4 opacity-10" />
-                        <p className="text-base font-medium">Enter keywords and search</p>
+                        <p className="text-base font-medium">Search matching terms (e.g. "blue hats")</p>
                       </>
                     )}
                   </div>
@@ -578,7 +571,7 @@ export default function Toolbar({
               </div>
             </TabsContent>
 
-            <TabsContent value="url" className="mt-4">
+            <TabsContent value="url" className="mt-4 outline-none">
               <form onSubmit={handleImageSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-muted-foreground">Image URL</p>
@@ -593,7 +586,7 @@ export default function Toolbar({
               </form>
             </TabsContent>
 
-            <TabsContent value="file" className="mt-4">
+            <TabsContent value="file" className="mt-4 outline-none">
               <div className="space-y-4 flex flex-col items-center justify-center p-12 border-4 border-dashed rounded-2xl bg-muted/5 hover:bg-muted/10 transition-colors border-muted">
                 <Upload className="w-12 h-12 text-muted-foreground mb-2" />
                 <p className="text-sm font-medium text-muted-foreground text-center">Select an image from your computer to upload to the board</p>
@@ -607,18 +600,18 @@ export default function Toolbar({
 
       <Dialog open={isBgDialogOpen} onOpenChange={setIsBgDialogOpen}>
         <DialogContent className="sm:max-w-4xl z-[20000] p-0 overflow-hidden max-h-[90vh]">
-          <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="flex items-center gap-2 text-xl">
+          <div className="p-6 pb-2">
+            <div className="flex items-center gap-2 text-xl font-bold">
               <Palette className="w-6 h-6 text-primary" />
               Board Background
-            </DialogTitle>
-          </DialogHeader>
+            </div>
+          </div>
           <ScrollArea className="max-h-[80vh] w-full">
             <div className="p-6 pt-2 space-y-8">
               <div className="space-y-3">
                 <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Snowflake className="w-4 h-4 text-primary" />
-                  Smart Management
+                  Management
                 </h4>
                 <div className="grid grid-cols-2 gap-4">
                   <Button 
@@ -673,39 +666,36 @@ export default function Toolbar({
                   </Button>
                 </div>
                 
-                <div className="w-full relative">
+                <div className="w-full relative overflow-hidden">
                   {bgSearchResults.length > 0 ? (
-                    <div className="w-full overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border">
-                      <div className="flex p-4 gap-4 w-max">
-                        {bgSearchResults.map((url, i) => (
-                          <div key={i} className="w-[240px] h-[180px] shrink-0">
-                            <button 
-                              onClick={() => {
-                                onUpdateBackground({ type: 'image', value: url });
-                                setIsBgDialogOpen(false);
-                                setBgSearchResults([]);
-                                setBgSearchQuery('');
-                              }}
-                              className="relative w-full h-full rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white"
-                            >
-                              <img 
-                                src={url} 
-                                alt="Search result" 
-                                className="w-full h-full object-cover transition-transform group-hover:scale-105" 
-                                loading="lazy"
-                              />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                <Check className="text-white w-10 h-10" />
-                              </div>
-                            </button>
+                    <div className="flex flex-row flex-nowrap overflow-x-auto pb-4 gap-4 w-full snap-x scrollbar-thin scrollbar-thumb-primary/20 bg-muted/5 rounded-2xl border p-4">
+                      {bgSearchResults.map((url, i) => (
+                        <button 
+                          key={i}
+                          onClick={() => {
+                            onUpdateBackground({ type: 'image', value: url });
+                            setIsBgDialogOpen(false);
+                            setBgSearchResults([]);
+                            setBgSearchQuery('');
+                          }}
+                          className="relative w-[240px] h-[180px] shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-primary transition-all group shadow-md bg-white snap-start"
+                        >
+                          <img 
+                            src={url} 
+                            alt="Search result" 
+                            className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                            loading="lazy"
+                          />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Check className="text-white w-10 h-10" />
                           </div>
-                        ))}
-                      </div>
+                        </button>
+                      ))}
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center h-[260px] text-muted-foreground w-full border rounded-2xl bg-muted/5">
                       <Search className="w-12 h-12 mb-3 opacity-10" />
-                      <p className="text-sm">Find the perfect background for your lesson</p>
+                      <p className="text-sm">Find background themes</p>
                     </div>
                   )}
                 </div>
@@ -714,11 +704,11 @@ export default function Toolbar({
               <div className="space-y-3">
                 <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Sparkles className="w-4 h-4 text-primary" />
-                  AI Prompt Generation
+                  AI Prompt
                 </h4>
                 <div className="flex gap-2">
                   <Input 
-                    placeholder="Describe your perfect background scene..." 
+                    placeholder="Describe your perfect background..." 
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     disabled={isAiGenerating}
@@ -737,7 +727,7 @@ export default function Toolbar({
               <div className="space-y-3">
                 <h4 className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                   <Palette className="w-4 h-4 text-primary" />
-                  Classic Colors
+                  Solid Colors
                 </h4>
                 <div className="grid grid-cols-6 gap-4">
                   {BG_COLORS.map((color) => (
