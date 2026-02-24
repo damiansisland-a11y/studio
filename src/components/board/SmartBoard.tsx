@@ -199,13 +199,13 @@ export default function SmartBoard() {
     if (!canvasRef.current) return;
     
     try {
-      // 1. Immediately deselect and trigger freezing UI state
+      // 1. Force deselect and trigger freezing UI state
       setSelectedId(null);
       setIsFreezing(true);
       
-      // 2. Wait for UI to hide handles and ensure browser has painted clean state
-      // Use double requestAnimationFrame to ensure React state updates and browser paints are complete
-      await new Promise(r => setTimeout(r, 300));
+      // 2. Wait for React to process state change and for browser to paint
+      // We use a longer timeout and multiple RAFs to ensure all selection boxes/handles are hidden
+      await new Promise(r => setTimeout(r, 500));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       // 3. Capture the board content
@@ -215,7 +215,7 @@ export default function SmartBoard() {
         pixelRatio: 2, 
       });
 
-      // 4. Record history and apply state
+      // 4. Update history and set background
       recordAction({ objects, background });
       setBackground({ type: 'image', value: dataUrl });
       setObjects([]); 
@@ -223,14 +223,14 @@ export default function SmartBoard() {
       
       toast({
         title: "Board Frozen",
-        description: "Your current annotations are now part of the background.",
+        description: "Annotations baked into background.",
       });
     } catch (error) {
       console.error('Freeze error:', error);
       toast({
         variant: "destructive",
         title: "Freeze Failed",
-        description: "Could not capture the current board state.",
+        description: "Could not capture board state.",
       });
     } finally {
       setIsFreezing(false);
@@ -283,7 +283,6 @@ export default function SmartBoard() {
         activeTool={activeTool}
         onToolChange={(tool) => {
           setActiveTool(tool);
-          // Auto-deselect when switching to background tool
           if (tool === 'background') {
             setSelectedId(null);
           }
