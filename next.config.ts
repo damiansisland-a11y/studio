@@ -1,5 +1,17 @@
 import type {NextConfig} from 'next';
 
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: 'export', 
+  basePath: '/studio', 
+  images: {
+    unoptimized: true, 
+  },
+};
+
+export default nextConfig;
+
 const nextConfig: NextConfig = {
   /* config options here */
   typescript: {
