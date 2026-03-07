@@ -1,12 +1,10 @@
-import type {NextConfig} from 'next';
-
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'export', 
-  basePath: '/studio', 
+  output: 'export',
+  basePath: '/studio',
   images: {
-    unoptimized: true, 
+    unoptimized: true,
   },
 };
 
